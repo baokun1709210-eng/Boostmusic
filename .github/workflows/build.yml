@@ -9,7 +9,6 @@ on:
       - "gradle/**"
       - "*.gradle.kts"
       - "gradle.properties"
-      - ".github/workflows/build.yml"
 
 permissions:
   contents: read
