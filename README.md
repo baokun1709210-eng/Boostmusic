@@ -1,22 +1,64 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Boost Pro X
 
-# Run and deploy your AI Studio app
+**Boost Pro X** is an audio playback and processing studio by **Kuro**, built to shape, enhance, and export audio with a set of real-time controls and studio-style effects.
 
-This contains everything you need to run your app locally.
+## Features
 
-View your app in AI Studio: https://ai.studio/apps/3faa4d23-4e11-45be-a073-1717571cc1ab
+- **Audio player** — Load and play MP3, WAV, M4A, FLAC, and OGG files with playback, seeking, and repeat controls.
+- **Volume & Boost** — Adjust volume, gain, bass, treble, and frequency controls.
+- **10-band Equalizer** — Shape the sound with EQ controls and presets.
+- **Brightness** — Harmonic brightness processing with Clarity, Presence, Air, and Harmonic Exciter controls.
+- **Vocal controls** — Adjust vocal presence and level.
+- **Preamp** — Apply preamp and saturation/exciter processing.
+- **Voice changer** — Change pitch and playback character.
+- **Audio effects** — Chorus, Phaser, Delay, and Reverb.
+- **Dynamics** — Compressor, Limiter, Soft Clip, and Anti-Distortion controls.
+- **3D Stereo** — Stereo width, panning, spatial presets, and rotation effects.
+- **Vocal / Instrument split** — Karaoke-style center-channel removal for compatible stereo tracks. This is not AI source separation.
+- **Audio export** — Export processed audio as MP3 or WAV.
+
+## Export Options
+
+| Format | Options |
+|---|---|
+| MP3 | Adjustable bitrate from 128 to 320 kbps |
+| WAV | 16-bit, 24-bit, and 32-bit Float |
+| Sample rate | 44.1, 48, 88.2, and 96 kHz |
+
+Export settings determine the output format, bitrate or bit depth, and sample rate.
 
 ## Run Locally
 
-**Prerequisites:**  [Android Studio](https://developer.android.com/studio)
+**Requirements:** Android Studio and a compatible Android SDK.
 
+1. Clone or download this repository.
+2. Open the project directory in Android Studio.
+3. Allow Android Studio to sync the Gradle project and install any required SDK components.
+4. Select an emulator or connect an Android device with developer debugging enabled.
+5. Build and run the app from Android Studio.
 
-1. Open Android Studio
-2. Select **Open** and choose the directory containing this project
-3. Allow Android Studio to fix any incompatibilities as it imports the project.
-4. Create a file named `.env` in the project directory and set `GEMINI_API_KEY` in that file to your Gemini API key (see `.env.example` for an example)
-5. Remove this line from the app's `build.gradle.kts` file: `signingConfig = signingConfigs.getByName("debugConfig")`
-6. Run the app on an emulator or physical device
-7. If you have already published your app in AI Studio, please [request upload key reset](https://support.google.com/googleplay/android-developer/answer/9842756#zippy=%2Crequest-an-upload-key-reset) in Google Play Console.
+You can also build a debug APK from the project root with the Gradle wrapper:
+
+```bash
+./gradlew :app:assembleDebug
+```
+
+The generated APK is located in:
+
+```
+app/build/outputs/apk/debug/
+```
+
+## Notes
+
+- The available audio formats depend on the device's media decoding support.
+- Center-channel removal works best with standard stereo recordings; results vary by track.
+- High sample rates and bit depths can produce larger files and require more processing time.
+
+---
+
+<div align="center">
+
+**Made by Kuro** · **Boost Pro X**
+
+</div>
