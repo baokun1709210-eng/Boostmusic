@@ -1,64 +1,65 @@
 # Boost Pro X
 
-**Boost Pro X** is an audio playback and processing studio by **Kuro**, built to shape, enhance, and export audio with a set of real-time controls and studio-style effects.
+<div align="center">
+
+**An audio enhancement and processing studio by Kuro.**
+
+Boost your sound, shape vocals, customize stereo space, apply audio effects, and export your processed tracks.
+
+</div>
+
+## Overview
+
+Boost Pro X brings audio playback and sound processing tools together in one workspace. It provides detailed controls for volume, tone, vocals, dynamics, spatial effects, and audio export.
 
 ## Features
 
-- **Audio player** — Load and play MP3, WAV, M4A, FLAC, and OGG files with playback, seeking, and repeat controls.
-- **Volume & Boost** — Adjust volume, gain, bass, treble, and frequency controls.
-- **10-band Equalizer** — Shape the sound with EQ controls and presets.
-- **Brightness** — Harmonic brightness processing with Clarity, Presence, Air, and Harmonic Exciter controls.
-- **Vocal controls** — Adjust vocal presence and level.
-- **Preamp** — Apply preamp and saturation/exciter processing.
-- **Voice changer** — Change pitch and playback character.
-- **Audio effects** — Chorus, Phaser, Delay, and Reverb.
-- **Dynamics** — Compressor, Limiter, Soft Clip, and Anti-Distortion controls.
-- **3D Stereo** — Stereo width, panning, spatial presets, and rotation effects.
-- **Vocal / Instrument split** — Karaoke-style center-channel removal for compatible stereo tracks. This is not AI source separation.
-- **Audio export** — Export processed audio as MP3 or WAV.
+### Audio Player
+- Play local audio files: MP3, WAV, M4A, FLAC, and OGG.
+- Playback controls, track seeking, and repeat.
 
-## Export Options
+### Sound Enhancement
+- Volume, Boost, and Gain controls.
+- Bass, Mid, Treble, and frequency adjustment.
+- 10-band Equalizer with sound presets.
+- Brightness processing: Clarity, Presence, Air, and Harmonic Exciter.
+- Vocal enhancement and Preamp controls.
 
-| Format | Options |
+### Voice & Audio Effects
+- Voice pitch and playback-rate controls.
+- Chorus, Phaser, Delay, and Reverb.
+- Saturation and Exciter processing.
+
+### Dynamics & Protection
+- Compressor controls.
+- Limiter and Soft Clip.
+- Anti-Distortion processing.
+
+### 3D Stereo & Audio Separation
+- Stereo width and panning controls.
+- Spatial presets and stereo rotation.
+- Vocal / Instrument mode using center-channel removal for stereo audio.
+
+### Audio Export
+- Export processed audio to MP3 or WAV.
+- MP3 bitrate options up to 320 kbps.
+- WAV: 16-bit, 24-bit, and 32-bit Float.
+- Sample rates: 44.1, 48, 88.2, and 96 kHz.
+
+## Project
+
+| | |
 |---|---|
-| MP3 | Adjustable bitrate from 128 to 320 kbps |
-| WAV | 16-bit, 24-bit, and 32-bit Float |
-| Sample rate | 44.1, 48, 88.2, and 96 kHz |
-
-Export settings determine the output format, bitrate or bit depth, and sample rate.
-
-## Run Locally
-
-**Requirements:** Android Studio and a compatible Android SDK.
-
-1. Clone or download this repository.
-2. Open the project directory in Android Studio.
-3. Allow Android Studio to sync the Gradle project and install any required SDK components.
-4. Select an emulator or connect an Android device with developer debugging enabled.
-5. Build and run the app from Android Studio.
-
-You can also build a debug APK from the project root with the Gradle wrapper:
-
-```bash
-./gradlew :app:assembleDebug
-```
-
-The generated APK is located in:
-
-```
-app/build/outputs/apk/debug/
-```
-
-## Notes
-
-- The available audio formats depend on the device's media decoding support.
-- Center-channel removal works best with standard stereo recordings; results vary by track.
-- High sample rates and bit depths can produce larger files and require more processing time.
+| **Project** | Boost Pro X |
+| **Creator** | Kuro |
+| **Category** | Audio Player & Processing |
+| **Platforms** | Android |
 
 ---
 
 <div align="center">
 
-**Made by Kuro** · **Boost Pro X**
+**BOOST PRO X**  
+*Made by Kuro*
 
 </div>
