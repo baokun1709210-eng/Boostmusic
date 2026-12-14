@@ -1,0 +1,6 @@
+{
+  "name": "Boost Pro X",
+  "description": "By Kuro — Boost Pro X native Android studio audio processor with ultra boost, 10-band EQ, tube preamp, harmonic brightness, voice changer, spatial 3D, vocal/instrumental splitter, and high-resolution MP3/WAV export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

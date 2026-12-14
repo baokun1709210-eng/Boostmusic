@@ -1,0 +1,2970 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>By Kuro — Boost Pro X</title>
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+<style>
+  :root{
+    --accent:#ff2d55; --accent2:#7c4dff;
+    --bg:#0a0a12; --card:rgba(30,30,42,.72);
+    --text:#fff; --muted:#b8b8c8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    color:var(--text);background:var(--bg);background-size:cover;background-position:center;
+    background-attachment:fixed;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;
+    background:linear-gradient(180deg,rgba(10,10,18,.7),rgba(10,10,18,.92));
+    z-index:0;pointer-events:none;}
+  .wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:14px;}
+
+  .header{display:flex;align-items:center;gap:12px;padding:14px;
+    background:rgba(15,15,22,.85);backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.1);border-radius:18px;
+    margin-bottom:12px;box-shadow:0 8px 30px rgba(0,0,0,.5);}
+  .logo{width:52px;height:52px;border-radius:14px;flex-shrink:0;
+    display:grid;place-items:center;font-weight:900;font-size:18px;color:#fff;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    box-shadow:0 0 20px rgba(255,45,85,.6),inset 0 0 14px rgba(255,255,255,.15);
+    overflow:hidden;position:relative;border:1px solid rgba(255,255,255,.2);}
+  .logo::after{content:'';position:absolute;inset:0;
+    background:linear-gradient(135deg,rgba(255,255,255,.3),transparent 60%);pointer-events:none;}
+  .title{flex:1;min-width:0;}
+  .title h1{font-size:15px;font-weight:800;line-height:1.1;}
+  .title small{display:block;font-size:10px;color:var(--muted);margin-top:3px;}
+  .tag{font-size:10px;font-weight:900;letter-spacing:2px;padding:5px 9px;border-radius:8px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    box-shadow:0 0 12px rgba(124,77,255,.65);flex-shrink:0;}
+
+  .tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;
+    padding-bottom:4px;scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{flex:0 0 auto;padding:8px 12px;border-radius:10px;border:none;
+    font-size:11px;font-weight:700;cursor:pointer;
+    background:rgba(255,255,255,.08);color:var(--muted);
+    transition:.2s;white-space:nowrap;}
+  .tab.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+    box-shadow:0 4px 14px rgba(255,45,85,.4);}
+
+  .card{background:var(--card);backdrop-filter:blur(14px);
+    border:1px solid rgba(255,255,255,.08);border-radius:16px;
+    padding:14px;margin-bottom:12px;display:none;}
+  .card.show{display:block;}
+  .card h3{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;
+    color:var(--muted);font-weight:700;margin-bottom:10px;}
+
+  .drop{border:2px dashed rgba(255,255,255,.2);border-radius:14px;
+    padding:20px 14px;text-align:center;cursor:pointer;
+    transition:.25s;background:rgba(0,0,0,.2);}
+  .drop:hover,.drop.drag{border-color:var(--accent);background:rgba(255,45,85,.08);}
+  .drop-icon{font-size:32px;margin-bottom:6px;}
+  .drop-text{font-size:13px;font-weight:600;}
+  .drop-hint{font-size:10px;color:var(--muted);margin-top:4px;}
+  input[type=file]{display:none;}
+
+  .track-info{display:flex;align-items:center;gap:10px;padding:10px 12px;
+    background:rgba(0,0,0,.3);border-radius:12px;margin-top:10px;font-size:12px;}
+  .track-info .ic{width:34px;height:34px;border-radius:9px;flex-shrink:0;
+    display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));font-size:16px;}
+  .track-info .nm{flex:1;min-width:0;}
+  .track-info .nm b{display:block;font-weight:700;font-size:12px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .track-info .nm span{font-size:10px;color:var(--muted);}
+
+  .progress-wrap{display:flex;align-items:center;gap:8px;margin-top:10px;
+    font-size:11px;color:var(--muted);}
+  .progress-bar{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.08);
+    cursor:pointer;position:relative;overflow:hidden;}
+  .progress-fill{position:absolute;left:0;top:0;bottom:0;width:0%;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));}
+
+  .controls{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px;}
+  .ctrl{padding:10px 6px;border-radius:12px;border:none;cursor:pointer;
+    background:rgba(255,255,255,.08);color:#fff;font-size:16px;font-weight:700;
+    transition:.2s;display:grid;place-items:center;}
+  .ctrl:hover{background:rgba(255,255,255,.15);}
+  .ctrl:active{transform:scale(.94);}
+  .ctrl.main{background:linear-gradient(135deg,var(--accent),var(--accent2));
+    box-shadow:0 4px 16px rgba(255,45,85,.45);}
+  .ctrl:disabled{opacity:.35;cursor:not-allowed;}
+
+  .slider-row{margin:12px 0;}
+  .slider-row .top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;}
+  .slider-row .top b{font-weight:700;}
+  .slider-row .top span{color:var(--accent);font-weight:800;font-variant-numeric:tabular-nums;}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;
+    border-radius:6px;background:rgba(255,255,255,.1);outline:none;cursor:pointer;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;
+    width:18px;height:18px;border-radius:50%;background:#fff;
+    box-shadow:0 0 10px rgba(255,45,85,.9);cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;
+    background:#fff;border:none;box-shadow:0 0 10px rgba(255,45,85,.9);cursor:pointer;}
+
+  .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px;}
+  .preset{padding:10px 6px;border-radius:12px;border:1px solid rgba(255,255,255,.1);
+    background:rgba(255,255,255,.05);color:#fff;font-size:11px;font-weight:700;
+    cursor:pointer;transition:.2s;}
+  .preset:hover{background:rgba(255,255,255,.12);}
+  .preset.active{background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border-color:transparent;box-shadow:0 4px 16px rgba(255,45,85,.4);}
+
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;
+    padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+  .toggle-row:last-child{border-bottom:none;}
+  .toggle-row label{font-size:12px;flex:1;}
+  .toggle-row small{display:block;font-size:10px;color:var(--muted);margin-top:2px;}
+  .switch{position:relative;width:40px;height:22px;flex-shrink:0;}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2;}
+  .switch span{position:absolute;inset:0;background:#333;border-radius:22px;
+    transition:.25s;pointer-events:none;}
+  .switch span::before{content:'';position:absolute;height:16px;width:16px;left:3px;top:3px;
+    background:#fff;border-radius:50%;transition:.25s;}
+  .switch input:checked+span{background:linear-gradient(135deg,var(--accent),var(--accent2));}
+  .switch input:checked+span::before{transform:translateX(18px);}
+
+  .meter{display:flex;align-items:flex-end;gap:2px;height:32px;margin-top:8px;}
+  .meter .bar{flex:1;border-radius:2px;
+    background:linear-gradient(180deg,var(--accent2),var(--accent));
+    height:10%;opacity:.85;}
+
+  .btn-wide{width:100%;padding:12px;border-radius:12px;border:none;
+    font-size:12px;font-weight:700;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;box-shadow:0 4px 16px rgba(255,45,85,.4);
+    transition:.2s;margin-top:8px;}
+  .btn-wide:hover{filter:brightness(1.1);}
+  .btn-wide.dan{background:rgba(255,45,85,.2);color:#ff8aa0;box-shadow:none;}
+  .btn-wide.suc{background:linear-gradient(135deg,#00c853,#00e676);
+    box-shadow:0 4px 16px rgba(0,200,83,.4);}
+  .btn-wide:disabled{opacity:.4;cursor:not-allowed;filter:none;}
+
+  .toast{position:fixed;left:50%;bottom:24px;
+    transform:translateX(-50%) translateY(120%);
+    padding:10px 18px;border-radius:12px;
+    background:rgba(30,30,42,.95);
+    border:1px solid rgba(255,255,255,.15);
+    font-size:12px;font-weight:600;z-index:9999;
+    transition:transform .3s ease;
+    box-shadow:0 8px 30px rgba(0,0,0,.6);backdrop-filter:blur(10px);
+    max-width:90vw;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+
+  .hint{font-size:10px;color:var(--muted);line-height:1.5;margin-top:8px;}
+  .vocal-badge{display:inline-block;padding:2px 6px;border-radius:6px;font-size:9px;
+    background:linear-gradient(135deg,#ff2d55,#7c4dff);font-weight:900;letter-spacing:1px;
+    margin-left:6px;}
+
+  .footer{text-align:center;font-size:10px;color:var(--muted);padding:12px 0 20px;}
+  .footer b{color:var(--accent);letter-spacing:2px;}
+
+  .chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+  .chip{padding:6px 10px;border-radius:8px;font-size:10px;font-weight:700;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+    color:#fff;cursor:pointer;transition:.2s;}
+  .chip.active{background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border-color:transparent;}
+  .chip:hover{background:rgba(255,255,255,.14);}
+
+  /* Preamp visual */
+  .preamp-glow{
+    padding:14px;border-radius:14px;
+    background:radial-gradient(circle at 50% 0%, rgba(255,140,80,.15), transparent 70%),
+               linear-gradient(180deg, rgba(60,40,30,.4), rgba(20,20,30,.5));
+    border:1px solid rgba(255,140,80,.25);
+    margin-bottom:10px;
+    box-shadow: inset 0 0 30px rgba(255,140,80,.08);
+    transition:.3s;
+  }
+  .preamp-glow.on{
+    box-shadow: inset 0 0 30px rgba(255,140,80,.35),
+                0 0 20px rgba(255,140,80,.25);
+    border-color: rgba(255,180,120,.5);
+  }
+  .preamp-title{
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:11px;font-weight:800;letter-spacing:1px;
+    text-transform:uppercase;color:#ffb380;
+  }
+  .preamp-title .dot{
+    width:8px;height:8px;border-radius:50%;background:#442211;
+    box-shadow: inset 0 0 4px #000;
+    transition:.2s;
+  }
+  .preamp-glow.on .dot{
+    background:radial-gradient(circle,#ffcc88,#ff5522);
+    box-shadow: 0 0 10px #ff6633, 0 0 20px #ff5522;
+  }
+
+  /* Brightness glow banner */
+  .bright-banner{
+    padding:14px;border-radius:14px;margin-bottom:10px;
+    background:radial-gradient(circle at 50% 100%, rgba(255,230,140,.18), transparent 70%),
+               linear-gradient(180deg, rgba(60,55,20,.35), rgba(20,20,30,.5));
+    border:1px solid rgba(255,220,120,.25);
+    box-shadow: inset 0 0 30px rgba(255,220,120,.08);
+    transition:.3s;
+  }
+  .bright-banner.on{
+    box-shadow: inset 0 0 30px rgba(255,220,120,.4),
+                0 0 24px rgba(255,210,90,.35);
+    border-color: rgba(255,240,160,.6);
+  }
+  .bright-title{
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:11px;font-weight:800;letter-spacing:1px;
+    text-transform:uppercase;color:#ffe6a8;
+  }
+  .bright-title .dot{
+    width:8px;height:8px;border-radius:50%;background:#443a11;
+    box-shadow: inset 0 0 4px #000;
+    transition:.2s;
+  }
+  .bright-banner.on .dot{
+    background:radial-gradient(circle,#fffc88,#ffaa22);
+    box-shadow: 0 0 12px #ffcc33, 0 0 24px #ffaa22;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="header">
+    <div class="logo">🎛️</div>
+    <div class="title">
+      <h1>By Kuro</h1>
+      <small>Boost Pro X — Boost · Voice · FX · Preamp · Brightness · Studio Export</small>
+    </div>
+    <div class="tag">K I N G</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="play">🎵 Nhạc</button>
+    <button class="tab" data-tab="boost">🔊 Boost</button>
+    <button class="tab" data-tab="bright">✨ Sáng</button>
+    <button class="tab" data-tab="vocal">🎤 Vocal</button>
+    <button class="tab" data-tab="preamp">🎙️ Preamp</button>
+    <button class="tab" data-tab="eq">🎚️ EQ</button>
+    <button class="tab" data-tab="voice">🗣️ Đổi giọng</button>
+    <button class="tab" data-tab="fx">🎛️ FX</button>
+    <button class="tab" data-tab="comp">🎚️ Comp</button>
+    <button class="tab" data-tab="spatial">🌌 3D</button>
+    <button class="tab" data-tab="split">✂️ Tách</button>
+    <button class="tab" data-tab="export">💾 Xuất</button>
+    <button class="tab" data-tab="more">⚙️ Khác</button>
+  </div>
+
+  <!-- NHẠC -->
+  <div class="card show" data-tab="play">
+    <h3>📁 Chọn file</h3>
+    <div class="drop" id="drop">
+      <div class="drop-icon">🎵</div>
+      <div class="drop-text">Bấm để chọn nhạc</div>
+      <div class="drop-hint">hoặc kéo thả · MP3 WAV M4A FLAC OGG</div>
+    </div>
+    <input type="file" id="fileInput" accept="audio/*">
+    <div class="track-info" id="trackInfo" style="display:none;">
+      <div class="ic">🎵</div>
+      <div class="nm">
+        <b id="trackName">Chưa chọn</b>
+        <span id="trackMeta">—</span>
+      </div>
+    </div>
+    <div class="progress-wrap" id="progressWrap" style="display:none;">
+      <span id="timeNow">0:00</span>
+      <div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
+      <span id="timeEnd">0:00</span>
+    </div>
+    <div class="controls">
+      <button class="ctrl" id="btnBack" disabled>⏪</button>
+      <button class="ctrl main" id="btnPlay" disabled>▶</button>
+      <button class="ctrl" id="btnFwd" disabled>⏩</button>
+      <button class="ctrl" id="btnLoop">🔁</button>
+      <button class="ctrl" id="btnDl" disabled>⬇</button>
+    </div>
+    <div class="meter" id="meter"></div>
+  </div>
+
+  <!-- BOOST -->
+  <div class="card" data-tab="boost">
+    <h3>🔊 Âm lượng & Boost cực lớn</h3>
+
+    <div class="slider-row">
+      <div class="top"><b>Volume</b><span id="vVol">100%</span></div>
+      <input type="range" id="sVol" min="0" max="400" value="100">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Boost (dB)</b><span id="vBoost">0 dB</span></div>
+      <input type="range" id="sBoost" min="0" max="90000" step="100" value="0">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Gain thô (x)</b><span id="vGain">1.0x</span></div>
+      <input type="range" id="sGain" min="1" max="100" step="0.5" value="1">
+    </div>
+
+    <h3 style="margin-top:14px;">🎚️ Bass / Treble / Freq</h3>
+
+    <div class="slider-row">
+      <div class="top"><b>Bass (dB)</b><span id="vBass">0 dB</span></div>
+      <input type="range" id="sBass" min="0" max="60" value="0">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Bass Freq (Hz)</b><span id="vBassF">200 Hz</span></div>
+      <input type="range" id="sBassF" min="60" max="500" step="10" value="200">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Treble (dB)</b><span id="vTreble">0 dB</span></div>
+      <input type="range" id="sTreble" min="-20" max="20" value="0">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Treble Freq (Hz)</b><span id="vTrebleF">3000 Hz</span></div>
+      <input type="range" id="sTrebleF" min="2000" max="12000" step="100" value="3000">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Mid (dB)</b><span id="vMid">0 dB</span></div>
+      <input type="range" id="sMid" min="-20" max="20" value="0">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Mid Freq (Hz)</b><span id="vMidF">1000 Hz</span></div>
+      <input type="range" id="sMidF" min="200" max="5000" step="50" value="1000">
+    </div>
+
+    <h3 style="margin-top:14px;">💥 Saturation / Exciter</h3>
+
+    <div class="slider-row">
+      <div class="top"><b>Saturation</b><span id="vSat">0%</span></div>
+      <input type="range" id="sSat" min="0" max="100" value="0">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Exciter</b><span id="vExc">0 dB</span></div>
+      <input type="range" id="sExc" min="0" max="20" value="0">
+    </div>
+
+    <h3 style="margin-top:14px;">🎛️ Preset</h3>
+    <div class="presets">
+      <button class="preset active" data-preset="flat">🔘 Gốc</button>
+      <button class="preset" data-preset="live">🎤 Live</button>
+      <button class="preset" data-preset="bass">🔊 Bass</button>
+      <button class="preset" data-preset="club">🎧 Club</button>
+      <button class="preset" data-preset="vocal">🎙️ Vocal</button>
+      <button class="preset" data-preset="max">💥 Max</button>
+    </div>
+  </div>
+
+  <!-- ✨ SÁNG (BRIGHTNESS) — CHỨC NĂNG MỚI -->
+  <div class="card" data-tab="bright">
+    <h3>✨ Brightness — Làm nổi trội & sáng hơn <span class="vocal-badge">MỚI</span></h3>
+
+    <div class="bright-banner" id="brightBanner">
+      <div class="bright-title">
+        <span>✨ Harmonic Brightness Stage</span>
+        <span class="dot"></span>
+      </div>
+    </div>
+
+    <div class="hint" style="margin-bottom:12px;">
+      Làm giọng hát & nhạc cụ <b>nổi trội, sáng bóng, rõ chi tiết</b> kiểu phòng thu.
+      Chuỗi 3 filter tần số cao (Clarity 2.5kHz · Presence 4.5kHz · Air 12kHz)
+      cộng thêm <b>Harmonic Exciter</b> tạo hài âm cao tự nhiên giúp tiếng "mở" và lung linh.
+    </div>
+
+    <div class="toggle-row">
+      <label>Bật Brightness
+        <small>Kích hoạt tầng làm sáng & nổi trội</small></label>
+      <div class="switch"><input type="checkbox" id="brightOn"><span></span></div>
+    </div>
+
+    <div class="slider-row" style="margin-top:14px;">
+      <div class="top"><b>Độ sáng tổng (dB)</b><span id="vBrightAmount">0 dB</span></div>
+      <input type="range" id="sBrightAmount" min="0" max="20" step="0.5" value="0">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Air — không khí cao 12kHz</b><span id="vBrightAir">0 dB</span></div>
+      <input type="range" id="sBrightAir" min="0" max="15" step="0.5" value="0">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Presence — nổi bật 4.5kHz</b><span id="vBrightPresence">0 dB</span></div>
+      <input type="range" id="sBrightPresence" min="0" max="15" step="0.5" value="0">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Clarity — rõ tiếng 2.5kHz</b><span id="vBrightClarity">0 dB</span></div>
+      <input type="range" id="sBrightClarity" min="0" max="15" step="0.5" value="0">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Harmonic Exciter — hài âm cao</b><span id="vBrightHarm">0%</span></div>
+      <input type="range" id="sBrightHarm" min="0" max="100" value="0">
+    </div>
+
+    <h3 style="margin-top:14px;">🎛️ Preset Brightness</h3>
+    <div class="presets">
+      <button class="preset active" data-bright="off">🔘 Tắt</button>
+      <button class="preset" data-bright="soft">🌸 Nhẹ</button>
+      <button class="preset" data-bright="bright">✨ Sáng</button>
+      <button class="preset" data-bright="hifi">💎 HiFi</button>
+      <button class="preset" data-bright="studio">🎙️ Studio</button>
+      <button class="preset" data-bright="max">🔥 Max</button>
+    </div>
+
+    <div class="hint" style="margin-top:12px;">
+      💡 <b>Mẹo:</b> Bật <b>HiFi</b> hoặc <b>Studio</b> + Preamp Soft → giọng hát nổi bật,
+      sáng bóng, rõ chữ mà không bị chói. Kéo <b>Air</b> cao cho cảm giác "không khí" phòng thu,
+      kéo <b>Presence</b> cho giọng hát tiến về phía trước.
+    </div>
+  </div>
+
+  <!-- VOCAL BOOST -->
+  <div class="card" data-tab="vocal">
+    <h3>🎤 Vocal Boost <span class="vocal-badge">MỚI</span></h3>
+    <div class="hint" style="margin-bottom:12px;">
+      Khuếch đại riêng vùng giọng hát (300Hz–3kHz) mà không làm to nhạc nền.
+      Dải boost lên tới <b>10000%</b> (100x).
+    </div>
+
+    <div class="toggle-row">
+      <label>Bật Vocal Boost
+        <small>Khuếch đại vùng tần số giọng hát</small></label>
+      <div class="switch"><input type="checkbox" id="vocalOn"><span></span></div>
+    </div>
+
+    <div class="slider-row" style="margin-top:14px;">
+      <div class="top"><b>Vocal Boost (%)</b><span id="vVocalBoost">100%</span></div>
+      <input type="range" id="sVocalBoost" min="0" max="10000" step="10" value="100">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Vocal Freq trung tâm (Hz)</b><span id="vVocalFreq">1500 Hz</span></div>
+      <input type="range" id="sVocalFreq" min="300" max="3000" step="50" value="1500">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Q (độ hẹp)</b><span id="vVocalQ">1.0</span></div>
+      <input type="range" id="sVocalQ" min="0.3" max="5" step="0.1" value="1">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>De-esser (giảm S)</b><span id="vDeEss">0 dB</span></div>
+      <input type="range" id="sDeEss" min="0" max="20" value="0">
+    </div>
+
+    <h3 style="margin-top:14px;">🎛️ Preset Vocal</h3>
+    <div class="presets">
+      <button class="preset active" data-vocal="off">🔘 Tắt</button>
+      <button class="preset" data-vocal="soft">🎙️ Nhẹ</button>
+      <button class="preset" data-vocal="strong">🎤 Mạnh</button>
+      <button class="preset" data-vocal="max">💥 Max</button>
+      <button class="preset" data-vocal="insane">🔥 Insane</button>
+      <button class="preset" data-vocal="nuke">☢️ Nuke</button>
+    </div>
+
+    <div class="hint" style="margin-top:12px;">
+      ⚠️ Boost cao có thể gây méo tiếng (clipping). Nên bật <b>Limiter</b> ở tab Khác.
+      Kết hợp với <b>De-esser</b> để giảm tiếng "xì" khi boost mạnh.
+    </div>
+  </div>
+
+  <!-- PREAMP -->
+  <div class="card" data-tab="preamp">
+    <h3>🎙️ Preamp — Làm mềm giọng <span class="vocal-badge">MỚI</span></h3>
+    <div class="hint" style="margin-bottom:12px;">
+      Mô phỏng preamp ống (tube) thật: thêm hơi ấm, làm mềm giọng,
+      giảm gắt, tạo cảm giác phòng thu. Kết hợp tuyệt vời với Vocal Boost.
+    </div>
+
+    <div class="preamp-glow" id="preampGlow">
+      <div class="preamp-title">
+        <span>🎙️ Tube Preamp Stage</span>
+        <span class="dot"></span>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <label>Bật Preamp<small>Kích hoạt tầng khuếch đại ống</small></label>
+      <div class="switch"><input type="checkbox" id="preampOn"><span></span></div>
+    </div>
+
+    <div class="slider-row" style="margin-top:14px;">
+      <div class="top"><b>Drive (độ ấm)</b><span id="vPreDrive">0%</span></div>
+      <input type="range" id="sPreDrive" min="0" max="100" value="0">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Warmth (làm mềm)</b><span id="vPreWarmth">0%</span></div>
+      <input type="range" id="sPreWarmth" min="0" max="100" value="0">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Air (hơi cao)</b><span id="vPreAir">0 dB</span></div>
+      <input type="range" id="sPreAir" min="0" max="12" step="0.5" value="0">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Body (thân giọng)</b><span id="vPreBody">0 dB</span></div>
+      <input type="range" id="sPreBody" min="0" max="12" step="0.5" value="0">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Presence (rõ chữ)</b><span id="vPrePresence">0 dB</span></div>
+      <input type="range" id="sPrePresence" min="0" max="10" step="0.5" value="0">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>De-harsh (giảm gắt 3kHz)</b><span id="vPreDeHarsh">0 dB</span></div>
+      <input type="range" id="sPreDeHarsh" min="0" max="12" step="0.5" value="0">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Out Gain (bù âm lượng)</b><span id="vPreOut">0 dB</span></div>
+      <input type="range" id="sPreOut" min="-12" max="12" step="0.5" value="0">
+    </div>
+
+    <h3 style="margin-top:14px;">🎛️ Preset Preamp</h3>
+    <div class="presets">
+      <button class="preset active" data-preamp="off">🔘 Tắt</button>
+      <button class="preset" data-preamp="soft">🕯️ Mềm</button>
+      <button class="preset" data-preamp="warm">🔥 Ấm</button>
+      <button class="preset" data-preamp="studio">🎙️ Studio</button>
+      <button class="preset" data-preamp="tube">🎚️ Tube</button>
+      <button class="preset" data-preamp="silk">✨ Silk</button>
+      <button class="preset" data-preamp="asrmax">🌙 ASMR</button>
+      <button class="preset" data-preamp="vocal">🎤 Vocal Pro</button>
+      <button class="preset" data-preamp="master">👑 Master</button>
+    </div>
+
+    <div class="hint" style="margin-top:12px;">
+      💡 <b>Mẹo:</b> Bật <b>Preamp Soft</b> + <b>Vocal Boost Nhẹ</b> + <b>Comp Gentle</b>
+      → giọng mềm, ấm, rõ chữ, không bị gắt hay rè khi boost to.
+    </div>
+  </div>
+
+  <!-- EQ -->
+  <div class="card" data-tab="eq">
+    <h3>🎚️ EQ 10 băng</h3>
+    <div id="eqBands"></div>
+    <h3 style="margin-top:14px;">🎚️ Preset EQ</h3>
+    <div class="presets">
+      <button class="preset active" data-eq="flat">Phẳng</button>
+      <button class="preset" data-eq="pop">Pop</button>
+      <button class="preset" data-eq="rock">Rock</button>
+      <button class="preset" data-eq="jazz">Jazz</button>
+      <button class="preset" data-eq="classical">Classic</button>
+      <button class="preset" data-eq="custom">Custom</button>
+    </div>
+  </div>
+
+  <!-- VOICE -->
+  <div class="card" data-tab="voice">
+    <h3>🗣️ Đổi giọng file nhạc</h3>
+    <div class="toggle-row">
+      <label>Bật đổi giọng<small>Áp dụng realtime khi phát</small></label>
+      <div class="switch"><input type="checkbox" id="voiceOn"><span></span></div>
+    </div>
+    <div class="presets" style="grid-template-columns:repeat(2,1fr);margin-top:12px;">
+      <button class="preset active" data-voice="none">🎙️ Gốc</button>
+      <button class="preset" data-voice="baby">👶 Em bé</button>
+      <button class="preset" data-voice="child">🧒 Trẻ em</button>
+      <button class="preset" data-voice="female">👩 Nữ</button>
+      <button class="preset" data-voice="male">👨 Nam</button>
+      <button class="preset" data-voice="deep">🎙️ Trầm</button>
+      <button class="preset" data-voice="demon">😈 Quỷ</button>
+      <button class="preset" data-voice="robot">🤖 Robot</button>
+      <button class="preset" data-voice="alien">👽 Alien</button>
+      <button class="preset" data-voice="chipmunk">🐿️ Sóc</button>
+    </div>
+    <div class="slider-row" style="margin-top:14px;">
+      <div class="top"><b>Pitch (nửa cung)</b><span id="vPitch">0</span></div>
+      <input type="range" id="sPitch" min="-12" max="12" step="1" value="0">
+    </div>
+    <div class="slider-row">
+      <div class="top"><b>Tốc độ</b><span id="vRate">1.0x</span></div>
+      <input type="range" id="sRate" min="0.5" max="2" step="0.05" value="1">
+    </div>
+    <div class="slider-row">
+      <div class="top"><b>Formant</b><span id="vFormant">0</span></div>
+      <input type="range" id="sFormant" min="-10" max="10" step="0.5" value="0">
+    </div>
+    <div class="slider-row">
+      <div class="top"><b>Robot (ring mod)</b><span id="vRobot">0%</span></div>
+      <input type="range" id="sRobot" min="0" max="100" value="0">
+    </div>
+  </div>
+
+  <!-- FX TAB -->
+  <div class="card" data-tab="fx">
+    <h3>🎛️ Hiệu ứng FX</h3>
+
+    <div class="toggle-row">
+      <label>Chorus<small>Làm dày, mở rộng âm thanh</small></label>
+      <div class="switch"><input type="checkbox" id="chorusOn"><span></span></div>
+    </div>
+    <div class="slider-row">
+      <div class="top"><b>Chorus Rate</b><span id="vChorusRate">1.5 Hz</span></div>
+      <input type="range" id="sChorusRate" min="0.1" max="8" step="0.1" value="1.5">
+    </div>
+    <div class="slider-row">
+      <div class="top"><b>Chorus Depth</b><span id="vChorusDepth">30%</span></div>
+      <input type="range" id="sChorusDepth" min="0" max="100" value="30">
+    </div>
+    <div class="slider-row">
+      <div class="top"><b>Chorus Mix</b><span id="vChorusMix">0%</span></div>
+      <input type="range" id="sChorusMix" min="0" max="100" value="0">
+    </div>
+
+    <div class="toggle-row" style="margin-top:12px;">
+      <label>Phaser<small>Hiệu ứng xoáy không gian</small></label>
+      <div class="switch"><input type="checkbox" id="phaserOn"><span></span></div>
+    </div>
+    <div class="slider-row">
+      <div class="top"><b>Phaser Rate</b><span id="vPhaserRate">0.5 Hz</span></div>
+      <input type="range" id="sPhaserRate" min="0.05" max="5" step="0.05" value="0.5">
+    </div>
+    <div class="slider-row">
+      <div class="top"><b>Phaser Depth</b><span id="vPhaserDepth">50%</span></div>
+      <input type="range" id="sPhaserDepth" min="0" max="100" value="50">
+    </div>
+    <div class="slider-row">
+      <div class="top"><b>Phaser Mix</b><span id="vPhaserMix">0%</span></div>
+      <input type="range" id="sPhaserMix" min="0" max="100" value="0">
+    </div>
+
+    <div class="toggle-row" style="margin-top:12px;">
+      <label>Delay (Echo)<small>Tiếng vang lặp lại</small></label>
+      <div class="switch"><input type="checkbox" id="delayOn"><span></span></div>
+    </div>
+    <div class="slider-row">
+      <div class="top"><b>Delay Time</b><span id="vDelayTime">0.30 s</span></div>
+      <input type="range" id="sDelayTime" min="0.02" max="1.5" step="0.01" value="0.3">
+    </div>
+    <div class="slider-row">
+      <div class="top"><b>Feedback</b><span id="vDelayFeedback">30%</span></div>
+      <input type="range" id="sDelayFeedback" min="0" max="90" value="30">
+    </div>
+    <div class="slider-row">
+      <div class="top"><b>Delay Mix</b><span id="vDelayMix">0%</span></div>
+      <input type="range" id="sDelayMix" min="0" max="100" value="0">
+    </div>
+  </div>
+
+  <!-- COMP TAB -->
+  <div class="card" data-tab="comp">
+    <h3>🎚️ Compressor / Dynamics</h3>
+    <div class="toggle-row">
+      <label>Bật Compressor<small>Nén động, làm âm thanh đều và dày hơn</small></label>
+      <div class="switch"><input type="checkbox" id="compOn"><span></span></div>
+    </div>
+
+    <div class="slider-row" style="margin-top:14px;">
+      <div class="top"><b>Threshold (dB)</b><span id="vCompThreshold">-20 dB</span></div>
+      <input type="range" id="sCompThreshold" min="-60" max="0" step="1" value="-20">
+    </div>
+    <div class="slider-row">
+      <div class="top"><b>Knee (dB)</b><span id="vCompKnee">10 dB</span></div>
+      <input type="range" id="sCompKnee" min="0" max="40" step="1" value="10">
+    </div>
+    <div class="slider-row">
+      <div class="top"><b>Ratio</b><span id="vCompRatio">4:1</span></div>
+      <input type="range" id="sCompRatio" min="1" max="20" step="0.5" value="4">
+    </div>
+    <div class="slider-row">
+      <div class="top"><b>Attack (s)</b><span id="vCompAttack">0.010 s</span></div>
+      <input type="range" id="sCompAttack" min="0.001" max="0.5" step="0.001" value="0.01">
+    </div>
+    <div class="slider-row">
+      <div class="top"><b>Release (s)</b><span id="vCompRelease">0.20 s</span></div>
+      <input type="range" id="sCompRelease" min="0.05" max="1" step="0.01" value="0.2">
+    </div>
+    <div class="slider-row">
+      <div class="top"><b>Makeup Gain (dB)</b><span id="vCompMakeup">0 dB</span></div>
+      <input type="range" id="sCompMakeup" min="0" max="24" step="1" value="0">
+    </div>
+
+    <h3 style="margin-top:14px;">🎛️ Preset Comp</h3>
+    <div class="presets">
+      <button class="preset active" data-comp="off">🔘 Tắt</button>
+      <button class="preset" data-comp="gentle">🎵 Nhẹ</button>
+      <button class="preset" data-comp="punch">💥 Punch</button>
+      <button class="preset" data-comp="loud">🔊 Loud</button>
+      <button class="preset" data-comp="broadcast">📻 Radio</button>
+      <button class="preset" data-comp="limit">🛡️ Brickwall</button>
+    </div>
+  </div>
+
+  <!-- SPATIAL TAB -->
+  <div class="card" data-tab="spatial">
+    <h3>🌌 Không gian 3D</h3>
+
+    <div class="slider-row">
+      <div class="top"><b>Panning (L/R)</b><span id="vSpatialPan">0</span></div>
+      <input type="range" id="sSpatialPan" min="-100" max="100" step="1" value="0">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Stereo Width</b><span id="vSpatialWidth">100%</span></div>
+      <input type="range" id="sSpatialWidth" min="0" max="200" step="1" value="100">
+    </div>
+
+    <div class="toggle-row">
+      <label>Haas Effect<small>Trễ 1 kênh ~15ms tạo không gian rộng</small></label>
+      <div class="switch"><input type="checkbox" id="haasOn"><span></span></div>
+    </div>
+    <div class="slider-row">
+      <div class="top"><b>Haas Amount (ms)</b><span id="vHaas">15 ms</span></div>
+      <input type="range" id="sHaas" min="1" max="40" step="1" value="15">
+    </div>
+
+    <div class="toggle-row">
+      <label>Auto Rotate (3D quay)<small>Tự động xoay L/R</small></label>
+      <div class="switch"><input type="checkbox" id="rotateOn"><span></span></div>
+    </div>
+    <div class="slider-row">
+      <div class="top"><b>Rotate Speed</b><span id="vRotateSpeed">0.3 Hz</span></div>
+      <input type="range" id="sRotateSpeed" min="0.05" max="3" step="0.05" value="0.3">
+    </div>
+
+    <h3 style="margin-top:14px;">🎛️ Preset không gian</h3>
+    <div class="presets">
+      <button class="preset active" data-spat="flat">🔘 Stereo</button>
+      <button class="preset" data-spat="wide">🎧 Rộng</button>
+      <button class="preset" data-spat="club">🏟️ Club</button>
+      <button class="preset" data-spat="concert">🎼 Concert</button>
+      <button class="preset" data-spat="surround">🌌 Surround</button>
+      <button class="preset" data-spat="rotate">🌀 Rotate</button>
+    </div>
+  </div>
+
+  <!-- SPLIT -->
+  <div class="card" data-tab="split">
+    <h3>✂️ Tách nhạc nền / giọng hát</h3>
+    <div class="presets" style="grid-template-columns:repeat(3,1fr);">
+      <button class="preset active" data-split="off">🔘 Tắt</button>
+      <button class="preset" data-split="vocal">🎤 Giọng hát</button>
+      <button class="preset" data-split="inst">🎵 Nhạc nền</button>
+    </div>
+    <div class="slider-row" style="margin-top:14px;">
+      <div class="top"><b>Độ mạnh tách</b><span id="vSplitAmt">100%</span></div>
+      <input type="range" id="sSplitAmt" min="0" max="100" value="100">
+    </div>
+    <div class="slider-row">
+      <div class="top"><b>Width stereo</b><span id="vWidth">100%</span></div>
+      <input type="range" id="sWidth" min="0" max="200" value="100">
+    </div>
+    <div class="hint">
+      ⚠️ Karaoke-style center-channel removal. Tốt nhất với nhạc stereo chuẩn.
+    </div>
+  </div>
+
+  <!-- EXPORT TAB -->
+  <div class="card" data-tab="export">
+    <h3>💾 Xuất chất lượng cao</h3>
+    <div class="hint" style="margin-bottom:12px;">
+      Xuất file với chất lượng vượt trội — hỗ trợ WAV lossless 24/32-bit,
+      MP3 bitrate tùy chỉnh tới <b>320 kbps</b>, sample rate tới <b>96 kHz</b>.
+    </div>
+
+    <h3>🎵 Định dạng</h3>
+    <div class="presets" style="grid-template-columns:repeat(2,1fr);">
+      <button class="preset active" data-format="mp3">🎧 MP3 (nén)</button>
+      <button class="preset" data-format="wav16">💿 WAV 16-bit</button>
+      <button class="preset" data-format="wav24">💎 WAV 24-bit</button>
+      <button class="preset" data-format="wav32">👑 WAV 32-bit Float</button>
+    </div>
+
+    <h3 style="margin-top:14px;">📊 MP3 Bitrate</h3>
+    <div class="slider-row">
+      <div class="top"><b>Bitrate</b><span id="vBitrate">320 kbps</span></div>
+      <input type="range" id="sBitrate" min="128" max="320" step="32" value="320">
+    </div>
+    <div class="chip-row">
+      <button class="chip" data-br="128">128</button>
+      <button class="chip" data-br="160">160</button>
+      <button class="chip" data-br="192">192</button>
+      <button class="chip" data-br="224">224</button>
+      <button class="chip" data-br="256">256</button>
+      <button class="chip active" data-br="320">320 (cao nhất)</button>
+    </div>
+
+    <h3 style="margin-top:14px;">🎚️ Sample Rate</h3>
+    <div class="presets" style="grid-template-columns:repeat(4,1fr);">
+      <button class="preset" data-sr="44100">44.1k</button>
+      <button class="preset active" data-sr="48000">48k</button>
+      <button class="preset" data-sr="88200">88.2k</button>
+      <button class="preset" data-sr="96000">96k</button>
+    </div>
+
+    <div class="hint" style="margin-top:12px;">
+      💡 <b>WAV 24-bit @ 96kHz</b> ≈ 3–5 MB mỗi phút nhạc. <b>MP3 320 kbps</b> ≈ 2.4 MB mỗi phút.
+    </div>
+
+    <button class="btn-wide suc" id="btnExportHi" disabled>📥 Xuất file chất lượng cao</button>
+  </div>
+
+  <!-- KHÁC -->
+  <div class="card" data-tab="more">
+    <h3>⚙️ Khác</h3>
+    <div class="toggle-row">
+      <label>Reverb<small>Thêm không gian</small></label>
+      <div class="switch"><input type="checkbox" id="reverbOn"><span></span></div>
+    </div>
+    <div class="slider-row">
+      <div class="top"><b>Reverb amount</b><span id="vRev">0%</span></div>
+      <input type="range" id="sRev" min="0" max="100" value="0">
+    </div>
+    <div class="toggle-row">
+      <label>Limiter bảo vệ<small>Chặn đỉnh cứng</small></label>
+      <div class="switch"><input type="checkbox" id="limiterOn" checked><span></span></div>
+    </div>
+    <div class="toggle-row">
+      <label>Soft Clip<small>Giảm vỡ tiếng khi boost cao</small></label>
+      <div class="switch"><input type="checkbox" id="softClipOn" checked><span></span></div>
+    </div>
+
+    <h3 style="margin-top:14px;">🛡️ Anti-Distortion <span class="vocal-badge">MỚI</span></h3>
+    <div class="hint" style="margin-bottom:8px;">
+      Tự động nén méo tiếng khi chỉnh boost quá lố.
+      Bật lên thì dù boost rất to vẫn <b>nghe lớn mà không bị tạp/è/rè</b>.
+    </div>
+
+    <div class="toggle-row">
+      <label>Bật Anti-Distortion
+        <small>Tự nén khi tín hiệu vượt ngưỡng an toàn</small></label>
+      <div class="switch"><input type="checkbox" id="antiDistOn" checked><span></span></div>
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Độ mạnh nén méo</b><span id="vAntiDistAmt">70%</span></div>
+      <input type="range" id="sAntiDistAmt" min="0" max="100" value="70">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Ngưỡng kích hoạt (dB)</b><span id="vAntiDistThr">-6 dB</span></div>
+      <input type="range" id="sAntiDistThr" min="-24" max="0" step="1" value="-6">
+    </div>
+
+    <div class="slider-row">
+      <div class="top"><b>Tốc độ phản hồi (ms)</b><span id="vAntiDistSpeed">60 ms</span></div>
+      <input type="range" id="sAntiDistSpeed" min="5" max="200" step="5" value="60">
+    </div>
+
+    <div class="hint" style="margin-top:8px;">
+      💡 Bật cái này thì cứ mạnh dạn kéo Boost/Gain/Vocal max —
+      app sẽ tự "hãm" lại khi vượt ngưỡng, nghe vẫn to nhưng không bị rè.
+    </div>
+
+    <button class="btn-wide dan" id="btnReset">🔄 Reset toàn bộ</button>
+    <button class="btn-wide" id="btnExportAudio" disabled>📥 Xuất MP3 320kbps Stereo (nhanh)</button>
+   </div>
+
+  <div class="footer">Made by <b>Kuro</b> · Tag <b>K I N G</b></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  KHANG APO CRUSHER — AudioWorklet source (nhúng sẵn, dùng cho EXPORT)
+// ═══════════════════════════════════════════════════════════════════════════
+const KHANG_WORKLET_SRC = `
+class PitchGrain{
+    constructor(gs){this.sz=gs*4;this.buf=new Float32Array(this.sz);this.wp=0;this.r1=0;this.r2=gs*2;this.gs=gs*2;}
+    push(x){this.buf[this.wp]=x;this.wp=(this.wp+1)%this.sz;}
+    pull(ratio){
+        const a=(Math.floor(this.r1)+this.sz)%this.sz,b=(Math.floor(this.r2)+this.sz)%this.sz;
+        const ph=(this.r1%this.gs)/this.gs,w=0.5-0.5*Math.cos(ph*Math.PI*2);
+        const out=this.buf[a]*w+this.buf[b]*(1-w);
+        this.r1=(this.r1+ratio+this.sz)%this.sz;this.r2=(this.r2+ratio+this.sz)%this.sz;
+        return out;
+    }
+}
+class KhangEngine extends AudioWorkletProcessor{
+    static get parameterDescriptors(){return[
+        {name:'preGain',  defaultValue:800, min:1,   max:50000},
+        {name:'postGain', defaultValue:8,   min:0.1, max:20  },
+        {name:'drive',    defaultValue:0.72,min:0,   max:1   },
+        {name:'crush',    defaultValue:0.62,min:0,   max:1   },
+        {name:'noise',    defaultValue:0.05,min:0,   max:0.5 },
+        {name:'noiseType',defaultValue:0,   min:0,   max:2   },
+        {name:'width',    defaultValue:0,   min:0,   max:2   },
+        {name:'gate',     defaultValue:0,   min:0,   max:1   },
+        {name:'pitch',    defaultValue:0,   min:-12, max:12  },
+        {name:'pitchMix', defaultValue:0.85,min:0,   max:1   },
+        {name:'ringFreq', defaultValue:0,   min:0,   max:2000},
+    ];}
+    constructor(){super();this.gL=new PitchGrain(512);this.gR=new PitchGrain(512);this.rPh=0;this.pB=new Float32Array(7);this.cT=0;this.gEnv=0;}
+    _s(x,k){if(k<0.001)return x;const d=k*20;return Math.atan(x*d)/Math.atan(d);}
+    _c(x,t){return x>t?t:x<-t?-t:x;}
+    _n(t){
+        const w=(Math.random()-0.5)*2;
+        if(t<0.5)return w*0.5;
+        if(t<1.5){
+            this.pB[0]=0.99886*this.pB[0]+w*0.0555179;this.pB[1]=0.99332*this.pB[1]+w*0.0750759;
+            this.pB[2]=0.96900*this.pB[2]+w*0.1538520;this.pB[3]=0.86650*this.pB[3]+w*0.3104856;
+            this.pB[4]=0.55000*this.pB[4]+w*0.5329522;this.pB[5]=-0.7616*this.pB[5]-w*0.0168980;
+            return(this.pB[0]+this.pB[1]+this.pB[2]+this.pB[3]+this.pB[4]+this.pB[5]+w*0.5362)*0.11;
+        }
+        this.cT--;if(this.cT<=0){this.cT=Math.floor(Math.random()*200+50);return(Math.random()-0.5)*4;}return 0;
+    }
+    process(inputs,outputs,params){
+        const inp=inputs[0],out=outputs[0];
+        if(!inp||!inp.length){for(let c=0;c<out.length;c++)for(let i=0;i<out[c].length;i++)out[c][i]=(Math.random()-.5)*1e-6;return true;}
+        const pg=params.preGain[0],po=params.postGain[0],dv=params.drive[0],cr=params.crush[0];
+        const ns=params.noise[0],nt=params.noiseType[0],wd=params.width[0],gt=params.gate[0];
+        const pi=params.pitch[0],pm=params.pitchMix[0],rf=params.ringFreq[0];
+        const pr=Math.pow(2,pi/12),ri=rf>0?(2*Math.PI*rf)/48000:0;
+        for(let i=0;i<inp[0].length;i++){
+            let L=inp[0][i],R=inp[1]?inp[1][i]:L;
+            if(gt>0){const a=Math.abs(L),th=gt*0.08;this.gEnv=a>th?Math.min(1,this.gEnv+0.006):Math.max(0,this.gEnv-0.003);L*=this.gEnv;R*=this.gEnv;}
+            L*=pg;R*=pg;
+            if(ns>0){const n=this._n(nt);L+=n*ns;R+=n*ns+(Math.random()-.5)*ns*0.06;}
+            L=this._s(L,dv);R=this._s(R,dv);
+            if(cr>0){const th=Math.max(0.001,1-cr*0.98);L=this._s(this._c(L,th)/th,0.78);R=this._s(this._c(R,th)/th,0.78);}
+            if(Math.abs(pi)>0.05&&pm>0){this.gL.push(L);this.gR.push(R);L=L*(1-pm)+this.gL.pull(pr)*pm;R=R*(1-pm)+this.gR.pull(pr)*pm;}
+            if(rf>0){const r=Math.sin(this.rPh);L*=r;R*=r;this.rPh=(this.rPh+ri)%(2*Math.PI);}
+            if(wd>0){const m=(L+R)*.5,s=(L-R)*.5*(1+wd*2);L=m+s;R=m-s;}
+            L*=po;R*=po;
+            if(!isFinite(L))L=0;if(!isFinite(R))R=0;
+            out[0][i]=L;if(out[1])out[1][i]=R;
+        }
+        return true;
+    }
+}
+registerProcessor('khang-engine',KhangEngine);
+`;
+
+let _khangModLoaded = new WeakSet();
+async function loadKhangWorklet(ctx){
+  if(_khangModLoaded.has(ctx)) return true;
+  if(!ctx.audioWorklet) throw new Error('audioWorklet không khả dụng');
+  const blob = new Blob([KHANG_WORKLET_SRC], { type:'application/javascript' });
+  const url = URL.createObjectURL(blob);
+  try {
+    await ctx.audioWorklet.addModule(url);
+    _khangModLoaded.add(ctx);
+    return true;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+function createKhangNode(ctx){
+  return new AudioWorkletNode(ctx, 'khang-engine', {
+    numberOfOutputs: 1,
+    outputChannelCount: [2]
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════════════════════
+const state = {
+  loop: false,
+  volume: 1.0,
+  boostDB: 0,
+  gain: 1.0,
+  bass: 0, bassFreq: 200,
+  mid: 0, midFreq: 1000,
+  treble: 0, trebleFreq: 3000,
+  sat: 0, exc: 0,
+  eqBands: [0,0,0,0,0,0,0,0,0,0],
+  preset: 'flat',
+  eqPreset: 'flat',
+  // ─── NEW: Brightness ────────────────────────────────────────
+  brightOn: false,
+  brightAmount: 0,
+  brightAir: 0,
+  brightPresence: 0,
+  brightClarity: 0,
+  brightHarm: 0,
+  brightPreset: 'off',
+  // ─── Vocal ──────────────────────────────────────────────────
+  vocalOn: false,
+  vocalBoost: 100,
+  vocalFreq: 1500,
+  vocalQ: 1.0,
+  deEss: 0,
+  vocalPreset: 'off',
+  voiceOn: false,
+  voicePreset: 'none',
+  pitch: 0,
+  rate: 1.0,
+  formant: 0,
+  robot: 0,
+  split: 'off',
+  splitAmt: 100,
+  width: 100,
+  reverbOn: false,
+  rev: 0,
+  limiterOn: true,
+  softClipOn: true,
+  chorusOn: false, chorusRate: 1.5, chorusDepth: 30, chorusMix: 0,
+  phaserOn: false, phaserRate: 0.5, phaserDepth: 50, phaserMix: 0,
+  delayOn: false, delayTime: 0.3, delayFeedback: 30, delayMix: 0,
+  compOn: false, compThreshold: -20, compKnee: 10, compRatio: 4,
+  compAttack: 0.01, compRelease: 0.2, compMakeup: 0,
+  spatialPan: 0, spatialWidth: 100,
+  haasOn: false, haas: 15,
+  rotateOn: false, rotateSpeed: 0.3,
+  exportFormat: 'mp3',
+  exportBitrate: 320,
+  exportSampleRate: 48000,
+  preampOn: false,
+  preDrive: 0,
+  preWarmth: 0,
+  preAir: 0,
+  preBody: 0,
+  prePresence: 0,
+  preDeHarsh: 0,
+  preOut: 0,
+  preampPreset: 'off',
+  antiDistOn: true,
+  antiDistAmt: 70,
+  antiDistThr: -6,
+  antiDistSpeed: 60,
+};
+
+const EQ_FREQS = [32,63,125,250,500,1000,2000,4000,8000,16000];
+const EQ_LABELS = ['32','63','125','250','500','1k','2k','4k','8k','16k'];
+
+const $ = id => document.getElementById(id);
+const toast = $('toast');
+function toastMsg(m){
+  toast.textContent = m;
+  toast.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => toast.classList.remove('show'), 2400);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════════════════════════════════════
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.querySelectorAll('.card').forEach(c => {
+      c.classList.toggle('show', c.dataset.tab === t.dataset.tab);
+    });
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  AUDIO GRAPH
+// ═══════════════════════════════════════════════════════════════════════════
+let audioCtx=null, audioEl=null, srcNode=null;
+let bassNode, midNode, trebleNode, excNode;
+let eqNodes=[];
+let gainNode, gainRawNode, boostNode;
+let satNode;
+let vocalNode, vocalGain, deEssNode;
+let formant1, formant2, robotOsc, robotGain, robotMix;
+let splitSplitter, splitMidGain, splitSideGainL, splitSideGainR, merger;
+let reverbNode, reverbWet, dryNode;
+let limiterNode, softClipNode, analyserNode, destinationNode;
+let chorusDelay, chorusLFO, chorusLFODepth, chorusDry, chorusWet, chorusSum;
+let phaserStages=[], phaserLFO, phaserLFODepth, phaserDry, phaserWet, phaserSum;
+let delayNode, delayFbNode, delayFilter, delayWet, delayDry, delaySum;
+let spatialPanner, spatialWidthSplit, spatialWidthMerger;
+let haasSplitter, haasDelayL, haasDelayR, haasMerger;
+let rotateOsc, rotateGain;
+let compNode, compMakeup;
+let preSatNode, preWarmNode, preAirNode, preBodyNode, prePresenceNode, preDeHarshNode, preOutNode, preDry, preWet, preSum;
+let antiComp, antiMakeup;
+// ─── NEW: Brightness nodes ─────────────────────────────────
+let brightClarity, brightPresence, brightAir, brightHPF, brightSat, brightWet, brightDry, brightSum, brightMakeup;
+
+function makeSatCurve(amount){
+  const n=1024, curve=new Float32Array(n), k=amount*100;
+  for(let i=0;i<n;i++){
+    const x=(i*2)/n-1;
+    if(k<0.001){curve[i]=x;continue;}
+    curve[i]=Math.max(-1,Math.min(1,((Math.PI+k)*x)/(Math.PI+k*Math.abs(x))));
+  }
+  return curve;
+}
+
+function makeSoftClipCurve(){
+  const n=1024, curve=new Float32Array(n);
+  for(let i=0;i<n;i++){
+    const x=(i*2)/n-1;
+    curve[i]=Math.tanh(x*1.5);
+  }
+  return curve;
+}
+
+function makeTubeCurve(amount){
+  const n=1024, curve=new Float32Array(n);
+  const drive = 1 + amount * 0.08;
+  const bias = amount * 0.04;
+  for(let i=0;i<n;i++){
+    const x = (i*2)/n - 1;
+    const y = Math.tanh((x + bias) * drive) - Math.tanh(bias * drive);
+    curve[i] = y * (0.7 + 0.3*(1-amount/100));
+  }
+  return curve;
+}
+
+// ─── NEW: Brightness harmonic exciter curve ─────────────────
+function makeBrightCurve(amount){
+  const n=1024, curve=new Float32Array(n);
+  const k = amount/100;
+  for(let i=0;i<n;i++){
+    const x=(i*2)/n-1;
+    // tanh + slight 2nd harmonic (even-order) => "air" lung linh
+    const y = Math.tanh(x * (1 + k*3)) + 0.15*k*x*x*Math.sign(x);
+    curve[i] = Math.max(-1, Math.min(1, y * (0.85 + 0.15*(1-k))));
+  }
+  return curve;
+}
+
+function buildReverbIR(ctx, decay){
+  const sr=ctx.sampleRate;
+  const len=Math.max(1,Math.floor(sr*Math.min(decay,6)));
+  const buf=ctx.createBuffer(2,len,sr);
+  for(let c=0;c<2;c++){
+    const d=buf.getChannelData(c);
+    for(let i=0;i<len;i++)
+      d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);
+  }
+  return buf;
+}
+
+function dbToGain(db){
+  if(!isFinite(db)||db<=0)return 1;
+  const safe=Math.min(db,90000);
+  return Math.min(Math.pow(10,safe/20000),1e6);
+}
+function dbLinear(db){
+  return Math.pow(10, db/20);
+}
+function vocalPctToGain(pct){
+  return Math.max(0, pct/100);
+}
+function makeLinearCurve(){
+  const lin=new Float32Array(1024);
+  for(let i=0;i<1024;i++)lin[i]=(i*2)/1024-1;
+  return lin;
+}
+
+// ─── NEW: build brightness chain (dùng chung realtime + offline) ───
+function buildBrightChain(ctx){
+  const clarity = ctx.createBiquadFilter();
+  clarity.type = 'peaking';
+  clarity.frequency.value = 2500;
+  clarity.Q.value = 1.0;
+  clarity.gain.value = 0;
+
+  const presence = ctx.createBiquadFilter();
+  presence.type = 'peaking';
+  presence.frequency.value = 4500;
+  presence.Q.value = 1.1;
+  presence.gain.value = 0;
+
+  const air = ctx.createBiquadFilter();
+  air.type = 'highshelf';
+  air.frequency.value = 12000;
+  air.gain.value = 0;
+
+  const hpf = ctx.createBiquadFilter();
+  hpf.type = 'highpass';
+  hpf.frequency.value = 1800;
+  hpf.Q.value = 0.7;
+
+  const sat = ctx.createWaveShaper();
+  sat.curve = makeBrightCurve(0);
+  sat.oversample = '4x';
+
+  const wet = ctx.createGain();
+  wet.gain.value = 0;
+
+  const dry = ctx.createGain();
+  dry.gain.value = 1;
+
+  const sum = ctx.createGain();
+
+  const makeup = ctx.createGain();
+  makeup.gain.value = 1;
+
+  return { clarity, presence, air, hpf, sat, wet, dry, sum, makeup };
+}
+
+function initGraph(){
+  if(audioCtx)return;
+  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+
+  audioEl=new Audio();
+  audioEl.crossOrigin='anonymous';
+  audioEl.preload='auto';
+  srcNode=audioCtx.createMediaElementSource(audioEl);
+
+  bassNode=audioCtx.createBiquadFilter();
+  bassNode.type='lowshelf'; bassNode.frequency.value=state.bassFreq;
+  bassNode.gain.value=state.bass;
+
+  midNode=audioCtx.createBiquadFilter();
+  midNode.type='peaking'; midNode.Q.value=1;
+  midNode.frequency.value=state.midFreq; midNode.gain.value=state.mid;
+
+  trebleNode=audioCtx.createBiquadFilter();
+  trebleNode.type='highshelf'; trebleNode.frequency.value=state.trebleFreq;
+  trebleNode.gain.value=state.treble;
+
+  excNode=audioCtx.createBiquadFilter();
+  excNode.type='highshelf'; excNode.frequency.value=8000;
+  excNode.gain.value=state.exc;
+
+  eqNodes=EQ_FREQS.map((freq,i)=>{
+    const f=audioCtx.createBiquadFilter();
+    f.type=i===0?'lowshelf':i===9?'highshelf':'peaking';
+    f.frequency.value=freq;
+    f.gain.value=state.eqBands[i]||0;
+    return f;
+  });
+
+  satNode=audioCtx.createWaveShaper();
+  satNode.curve=makeSatCurve(state.sat);
+  satNode.oversample='4x';
+
+  vocalNode=audioCtx.createBiquadFilter();
+  vocalNode.type='peaking';
+  vocalNode.frequency.value=state.vocalFreq;
+  vocalNode.Q.value=state.vocalQ;
+  vocalNode.gain.value=0;
+
+  vocalGain=audioCtx.createGain();
+  vocalGain.gain.value=1;
+
+  deEssNode=audioCtx.createBiquadFilter();
+  deEssNode.type='highshelf';
+  deEssNode.frequency.value=6000;
+  deEssNode.gain.value=0;
+
+  formant1=audioCtx.createBiquadFilter();
+  formant1.type='peaking'; formant1.Q.value=3;
+  formant1.frequency.value=500; formant1.gain.value=0;
+
+  formant2=audioCtx.createBiquadFilter();
+  formant2.type='peaking'; formant2.Q.value=3;
+  formant2.frequency.value=1500; formant2.gain.value=0;
+
+  robotOsc=audioCtx.createOscillator();
+  robotOsc.type='sawtooth'; robotOsc.frequency.value=50;
+  robotGain=audioCtx.createGain(); robotGain.gain.value=0;
+  robotMix=audioCtx.createGain(); robotMix.gain.value=1;
+  try{robotOsc.start();}catch(e){}
+
+  splitSplitter=audioCtx.createChannelSplitter(2);
+  splitMidGain=audioCtx.createGain();
+  splitSideGainL=audioCtx.createGain();
+  splitSideGainR=audioCtx.createGain();
+  merger=audioCtx.createChannelMerger(2);
+  splitMidGain.gain.value=1;
+  splitSideGainL.gain.value=1;
+  splitSideGainR.gain.value=1;
+
+  gainNode=audioCtx.createGain();
+  gainRawNode=audioCtx.createGain();
+  boostNode=audioCtx.createGain();
+
+  reverbNode=audioCtx.createConvolver();
+  reverbNode.buffer=buildReverbIR(audioCtx,2.0);
+  reverbWet=audioCtx.createGain(); reverbWet.gain.value=0;
+  dryNode=audioCtx.createGain(); dryNode.gain.value=1;
+
+  limiterNode=audioCtx.createDynamicsCompressor();
+  limiterNode.threshold.value=-1;
+  limiterNode.knee.value=0;
+  limiterNode.ratio.value=20;
+  limiterNode.attack.value=0.003;
+  limiterNode.release.value=0.1;
+
+  softClipNode=audioCtx.createWaveShaper();
+  softClipNode.curve=makeSoftClipCurve();
+  softClipNode.oversample='4x';
+
+  analyserNode=audioCtx.createAnalyser();
+  analyserNode.fftSize=64;
+
+  chorusDelay = audioCtx.createDelay(0.1);
+  chorusDelay.delayTime.value = 0.02;
+  chorusLFO = audioCtx.createOscillator();
+  chorusLFO.type = 'sine';
+  chorusLFO.frequency.value = state.chorusRate;
+  chorusLFODepth = audioCtx.createGain();
+  chorusLFODepth.gain.value = 0.003 * (state.chorusDepth/100);
+  chorusLFO.connect(chorusLFODepth);
+  chorusLFODepth.connect(chorusDelay.delayTime);
+  try{chorusLFO.start();}catch(e){}
+  chorusDry = audioCtx.createGain(); chorusDry.gain.value = 1;
+  chorusWet = audioCtx.createGain(); chorusWet.gain.value = 0;
+  chorusSum = audioCtx.createGain();
+
+  phaserStages = [];
+  for(let i=0;i<4;i++){
+    const ap = audioCtx.createBiquadFilter();
+    ap.type = 'allpass';
+    ap.frequency.value = 200 + i*300;
+    ap.Q.value = 0.7;
+    phaserStages.push(ap);
+  }
+  phaserLFO = audioCtx.createOscillator();
+  phaserLFO.type = 'sine';
+  phaserLFO.frequency.value = state.phaserRate;
+  phaserLFODepth = audioCtx.createGain();
+  phaserLFODepth.gain.value = 1000 * (state.phaserDepth/100);
+  phaserLFO.connect(phaserLFODepth);
+  phaserStages.forEach(s => phaserLFODepth.connect(s.frequency));
+  try{phaserLFO.start();}catch(e){}
+  phaserDry = audioCtx.createGain(); phaserDry.gain.value = 1;
+  phaserWet = audioCtx.createGain(); phaserWet.gain.value = 0;
+  phaserSum = audioCtx.createGain();
+
+  delayNode = audioCtx.createDelay(2.0);
+  delayNode.delayTime.value = state.delayTime;
+  delayFbNode = audioCtx.createGain(); delayFbNode.gain.value = state.delayFeedback/100;
+  delayFilter = audioCtx.createBiquadFilter();
+  delayFilter.type = 'lowpass'; delayFilter.frequency.value = 4000;
+  delayWet = audioCtx.createGain(); delayWet.gain.value = 0;
+  delayDry = audioCtx.createGain(); delayDry.gain.value = 1;
+  delaySum = audioCtx.createGain();
+
+  spatialPanner = audioCtx.createStereoPanner();
+  spatialPanner.pan.value = state.spatialPan/100;
+  spatialWidthSplit = audioCtx.createChannelSplitter(2);
+  spatialWidthMerger = audioCtx.createChannelMerger(2);
+  const spatialMidG = audioCtx.createGain();
+  const spatialSideG = audioCtx.createGain();
+  spatialMidG.gain.value = 1;
+  spatialSideG.gain.value = state.spatialWidth/100;
+
+  haasSplitter = audioCtx.createChannelSplitter(2);
+  haasDelayL = audioCtx.createDelay(0.1); haasDelayL.delayTime.value = 0;
+  haasDelayR = audioCtx.createDelay(0.1); haasDelayR.delayTime.value = 0;
+  haasMerger = audioCtx.createChannelMerger(2);
+
+  rotateOsc = audioCtx.createOscillator();
+  rotateOsc.type = 'sine'; rotateOsc.frequency.value = state.rotateSpeed;
+  rotateGain = audioCtx.createGain(); rotateGain.gain.value = 0;
+  rotateOsc.connect(rotateGain);
+  rotateGain.connect(spatialPanner.pan);
+  try{rotateOsc.start();}catch(e){}
+
+  compNode = audioCtx.createDynamicsCompressor();
+  compNode.threshold.value = -20;
+  compNode.knee.value = 10;
+  compNode.ratio.value = 4;
+  compNode.attack.value = 0.01;
+  compNode.release.value = 0.2;
+  compMakeup = audioCtx.createGain();
+  compMakeup.gain.value = 1;
+
+  preSatNode = audioCtx.createWaveShaper();
+  preSatNode.curve = makeTubeCurve(state.preDrive);
+  preSatNode.oversample = '4x';
+
+  preWarmNode = audioCtx.createBiquadFilter();
+  preWarmNode.type = 'lowshelf';
+  preWarmNode.frequency.value = 250;
+  preWarmNode.gain.value = 0;
+
+  preAirNode = audioCtx.createBiquadFilter();
+  preAirNode.type = 'highshelf';
+  preAirNode.frequency.value = 12000;
+  preAirNode.gain.value = 0;
+
+  preBodyNode = audioCtx.createBiquadFilter();
+  preBodyNode.type = 'peaking';
+  preBodyNode.Q.value = 0.9;
+  preBodyNode.frequency.value = 250;
+  preBodyNode.gain.value = 0;
+
+  prePresenceNode = audioCtx.createBiquadFilter();
+  prePresenceNode.type = 'peaking';
+  prePresenceNode.Q.value = 1.2;
+  prePresenceNode.frequency.value = 3000;
+  prePresenceNode.gain.value = 0;
+
+  preDeHarshNode = audioCtx.createBiquadFilter();
+  preDeHarshNode.type = 'peaking';
+  preDeHarshNode.Q.value = 1.0;
+  preDeHarshNode.frequency.value = 3200;
+  preDeHarshNode.gain.value = 0;
+
+  preOutNode = audioCtx.createGain();
+  preOutNode.gain.value = 1;
+
+  preDry = audioCtx.createGain();
+  preDry.gain.value = 1;
+  preWet = audioCtx.createGain();
+  preWet.gain.value = 0;
+  preSum = audioCtx.createGain();
+
+  antiComp = audioCtx.createDynamicsCompressor();
+  antiComp.threshold.value = state.antiDistThr;
+  antiComp.knee.value = 6;
+  antiComp.ratio.value = 8;
+  antiComp.attack.value = state.antiDistSpeed/1000;
+  antiComp.release.value = 0.15;
+  antiMakeup = audioCtx.createGain();
+  antiMakeup.gain.value = 1;
+
+  // ─── NEW: Brightness chain ─────────────────────────────────
+  {
+    const b = buildBrightChain(audioCtx);
+    brightClarity = b.clarity;
+    brightPresence = b.presence;
+    brightAir = b.air;
+    brightHPF = b.hpf;
+    brightSat = b.sat;
+    brightWet = b.wet;
+    brightDry = b.dry;
+    brightSum = b.sum;
+    brightMakeup = b.makeup;
+  }
+
+  // ─── WIRING ────────────────────────────────────────────────
+  let node=srcNode;
+  node.connect(bassNode);   node=bassNode;
+  node.connect(midNode);    node=midNode;
+  node.connect(trebleNode); node=trebleNode;
+  eqNodes.forEach(f=>{node.connect(f);node=f;});
+  node.connect(excNode);    node=excNode;
+  node.connect(satNode);    node=satNode;
+
+  node.connect(vocalNode);   node=vocalNode;
+  node.connect(vocalGain);   node=vocalGain;
+  node.connect(deEssNode);   node=deEssNode;
+
+  node.connect(formant1); node=formant1;
+  node.connect(formant2); node=formant2;
+  node.connect(robotMix);
+  robotOsc.connect(robotGain);
+  robotGain.connect(robotMix.gain);
+  node=robotMix;
+
+  node.connect(preDry);
+  node.connect(preSatNode);
+  preSatNode.connect(preWarmNode);
+  preWarmNode.connect(preBodyNode);
+  preBodyNode.connect(prePresenceNode);
+  prePresenceNode.connect(preDeHarshNode);
+  preDeHarshNode.connect(preAirNode);
+  preAirNode.connect(preOutNode);
+  preOutNode.connect(preWet);
+  preDry.connect(preSum);
+  preWet.connect(preSum);
+  node = preSum;
+
+  node.connect(gainNode);     node=gainNode;
+  node.connect(gainRawNode);  node=gainRawNode;
+  node.connect(boostNode);    node=boostNode;
+
+  node.connect(chorusDry);
+  node.connect(chorusDelay);
+  chorusDelay.connect(chorusWet);
+  chorusDry.connect(chorusSum);
+  chorusWet.connect(chorusSum);
+  node = chorusSum;
+
+  node.connect(phaserDry);
+  node.connect(phaserStages[0]);
+  phaserStages[0].connect(phaserStages[1]);
+  phaserStages[1].connect(phaserStages[2]);
+  phaserStages[2].connect(phaserStages[3]);
+  phaserStages[3].connect(phaserWet);
+  phaserDry.connect(phaserSum);
+  phaserWet.connect(phaserSum);
+  node = phaserSum;
+
+  node.connect(delayDry);
+  node.connect(delayNode);
+  delayNode.connect(delayFilter);
+  delayFilter.connect(delayFbNode);
+  delayFbNode.connect(delayNode);
+  delayFilter.connect(delayWet);
+  delayDry.connect(delaySum);
+  delayWet.connect(delaySum);
+  node = delaySum;
+
+  node.connect(spatialPanner);
+  node = spatialPanner;
+
+  node.connect(spatialWidthSplit);
+  spatialWidthSplit.connect(spatialMidG, 0);
+  spatialWidthSplit.connect(spatialMidG, 1);
+  spatialWidthSplit.connect(spatialSideG, 0);
+  spatialWidthSplit.connect(spatialSideG, 1);
+  spatialMidG.connect(spatialWidthMerger, 0, 0);
+  spatialMidG.connect(spatialWidthMerger, 0, 1);
+  spatialSideG.connect(spatialWidthMerger, 0, 0);
+  spatialSideG.connect(spatialWidthMerger, 0, 1);
+  node = spatialWidthMerger;
+
+  node.connect(haasSplitter);
+  haasSplitter.connect(haasDelayL, 0);
+  haasSplitter.connect(haasDelayR, 1);
+  haasDelayL.connect(haasMerger, 0, 0);
+  haasDelayR.connect(haasMerger, 0, 1);
+  node = haasMerger;
+
+  node.connect(splitSplitter);
+  splitSplitter.connect(splitMidGain,0);
+  splitSplitter.connect(splitSideGainL,0);
+  splitSplitter.connect(splitSideGainR,1);
+  splitMidGain.connect(merger,0,0);
+  splitMidGain.connect(merger,0,1);
+  splitSideGainL.connect(merger,0,1);
+  splitSideGainR.connect(merger,0,0);
+
+  merger.connect(dryNode);
+  merger.connect(reverbNode);
+  reverbNode.connect(reverbWet);
+
+  const preOutFinal=audioCtx.createGain();
+  dryNode.connect(preOutFinal);
+  reverbWet.connect(preOutFinal);
+
+  preOutFinal.connect(limiterNode);
+  limiterNode.connect(compNode);
+  compNode.connect(compMakeup);
+
+  // ─── NEW: Brightness chèn vào đây ─────────────────────────
+  compMakeup.connect(brightDry);
+  compMakeup.connect(brightHPF);
+  brightHPF.connect(brightSat);
+  brightSat.connect(brightWet);
+  brightDry.connect(brightSum);
+  brightWet.connect(brightSum);
+  brightSum.connect(brightClarity);
+  brightClarity.connect(brightPresence);
+  brightPresence.connect(brightAir);
+  brightAir.connect(brightMakeup);
+  brightMakeup.connect(antiComp);
+  // ──────────────────────────────────────────────────────────
+  antiComp.connect(antiMakeup);
+  antiMakeup.connect(softClipNode);
+
+  softClipNode.connect(analyserNode);
+  analyserNode.connect(audioCtx.destination);
+
+  destinationNode=audioCtx.createMediaStreamDestination();
+  analyserNode.connect(destinationNode);
+
+  audioEl.addEventListener('play',()=>btnPlay.textContent='⏸');
+  audioEl.addEventListener('pause',()=>btnPlay.textContent='▶');
+  audioEl.addEventListener('timeupdate',()=>{
+    if(!audioEl.duration)return;
+    progressFill.style.width=(audioEl.currentTime/audioEl.duration*100)+'%';
+    timeNow.textContent=fmtTime(audioEl.currentTime);
+  });
+  audioEl.addEventListener('ended',()=>{
+    if(state.loop){audioEl.currentTime=0;audioEl.play();}
+    else btnPlay.textContent='▶';
+  });
+
+  applyState();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  APPLY STATE
+// ═══════════════════════════════════════════════════════════════════════════
+function applyState(){
+  if(!audioCtx)return;
+  const t=audioCtx.currentTime;
+
+  gainNode.gain.setTargetAtTime(state.volume,t,0.03);
+  gainRawNode.gain.setTargetAtTime(state.gain,t,0.03);
+  try{boostNode.gain.setValueAtTime(dbToGain(state.boostDB),t);}catch(e){}
+
+  bassNode.frequency.setTargetAtTime(state.bassFreq,t,0.03);
+  bassNode.gain.setTargetAtTime(state.bass,t,0.03);
+  midNode.frequency.setTargetAtTime(state.midFreq,t,0.03);
+  midNode.gain.setTargetAtTime(state.mid,t,0.03);
+  trebleNode.frequency.setTargetAtTime(state.trebleFreq,t,0.03);
+  trebleNode.gain.setTargetAtTime(state.treble,t,0.03);
+  excNode.gain.setTargetAtTime(state.exc,t,0.03);
+  eqNodes.forEach((f,i)=>f.gain.setTargetAtTime(state.eqBands[i]||0,t,0.03));
+
+  satNode.curve=makeSatCurve(state.sat);
+
+  const vPct=state.vocalBoost;
+  const vGain=state.vocalOn?vocalPctToGain(vPct):1;
+  let vFilterDb=0;
+  if(state.vocalOn && vPct>100){
+    vFilterDb=Math.min(20, Math.log10(vPct/100)*10);
+  }
+  vocalNode.frequency.setTargetAtTime(state.vocalFreq,t,0.03);
+  vocalNode.Q.setTargetAtTime(state.vocalQ,t,0.03);
+  vocalNode.gain.setTargetAtTime(vFilterDb,t,0.03);
+  try{vocalGain.gain.setValueAtTime(vGain,t);}catch(e){}
+  deEssNode.gain.setTargetAtTime(-state.deEss,t,0.03);
+
+  const pitchFactor=Math.pow(2,state.pitch/12);
+  if(audioEl)audioEl.playbackRate=state.rate*pitchFactor;
+  formant1.gain.setTargetAtTime(state.formant*1.2,t,0.03);
+  formant2.gain.setTargetAtTime(state.formant*1.0,t,0.03);
+  robotOsc.frequency.setTargetAtTime(50+state.robot*200,t,0.03);
+  robotGain.gain.setTargetAtTime(state.voiceOn?state.robot:0,t,0.03);
+  robotMix.gain.setTargetAtTime(state.voiceOn?(1-state.robot*0.6):1,t,0.03);
+
+  const amt=state.splitAmt/100;
+  const w=state.width/100;
+  if(state.split==='vocal'){
+    splitMidGain.gain.setTargetAtTime(1,t,0.05);
+    splitSideGainL.gain.setTargetAtTime((1-amt)*w,t,0.05);
+    splitSideGainR.gain.setTargetAtTime((1-amt)*w,t,0.05);
+  }else if(state.split==='inst'){
+    splitMidGain.gain.setTargetAtTime(1-amt,t,0.05);
+    splitSideGainL.gain.setTargetAtTime(w,t,0.05);
+    splitSideGainR.gain.setTargetAtTime(w,t,0.05);
+  }else{
+    splitMidGain.gain.setTargetAtTime(1,t,0.05);
+    splitSideGainL.gain.setTargetAtTime(w,t,0.05);
+    splitSideGainR.gain.setTargetAtTime(w,t,0.05);
+  }
+
+  reverbWet.gain.setTargetAtTime(state.reverbOn?state.rev/100:0,t,0.05);
+  dryNode.gain.setTargetAtTime(state.reverbOn?(1-state.rev/200):1,t,0.05);
+
+  limiterNode.threshold.setTargetAtTime(state.limiterOn?-1:0,t,0.05);
+
+  if(state.softClipOn){
+    softClipNode.curve=makeSoftClipCurve();
+  }else{
+    softClipNode.curve=makeLinearCurve();
+  }
+
+  const cMix = state.chorusOn ? state.chorusMix/100 : 0;
+  try{
+    chorusLFO.frequency.setTargetAtTime(state.chorusRate,t,0.03);
+    chorusLFODepth.gain.setTargetAtTime(0.003*(state.chorusDepth/100),t,0.03);
+    chorusWet.gain.setTargetAtTime(cMix,t,0.03);
+    chorusDry.gain.setTargetAtTime(1 - cMix*0.7,t,0.03);
+  }catch(e){}
+
+  const pMix = state.phaserOn ? state.phaserMix/100 : 0;
+  try{
+    phaserLFO.frequency.setTargetAtTime(state.phaserRate,t,0.03);
+    phaserLFODepth.gain.setTargetAtTime(1000*(state.phaserDepth/100),t,0.03);
+    phaserWet.gain.setTargetAtTime(pMix,t,0.03);
+    phaserDry.gain.setTargetAtTime(1 - pMix*0.5,t,0.03);
+  }catch(e){}
+
+  const dMix = state.delayOn ? state.delayMix/100 : 0;
+  try{
+    delayNode.delayTime.setTargetAtTime(state.delayTime,t,0.05);
+    delayFbNode.gain.setTargetAtTime(state.delayFeedback/100,t,0.03);
+    delayWet.gain.setTargetAtTime(dMix,t,0.03);
+    delayDry.gain.setTargetAtTime(1,t,0.03);
+  }catch(e){}
+
+  try{
+    spatialPanner.pan.setTargetAtTime(
+      state.rotateOn ? 0 : state.spatialPan/100, t, 0.05);
+    const rg = state.rotateOn ? Math.min(1, state.spatialPan/100 + 0.9) : 0;
+    rotateGain.gain.setTargetAtTime(rg, t, 0.05);
+    rotateOsc.frequency.setTargetAtTime(state.rotateSpeed, t, 0.05);
+    haasDelayL.delayTime.setTargetAtTime(
+      state.haasOn ? (state.haas/1000) : 0, t, 0.05);
+    haasDelayR.delayTime.setTargetAtTime(0, t, 0.05);
+  }catch(e){}
+
+  try{
+    compNode.threshold.setTargetAtTime(state.compOn ? state.compThreshold : 0, t, 0.03);
+    compNode.knee.setTargetAtTime(state.compKnee, t, 0.03);
+    compNode.ratio.setTargetAtTime(state.compOn ? state.compRatio : 1, t, 0.03);
+    compNode.attack.setTargetAtTime(state.compAttack, t, 0.03);
+    compNode.release.setTargetAtTime(state.compRelease, t, 0.03);
+    compMakeup.gain.setTargetAtTime(dbToGain(state.compOn ? state.compMakeup : 0), t, 0.03);
+  }catch(e){}
+
+  try{
+    const wet = state.preampOn ? 1 : 0;
+    preWet.gain.setTargetAtTime(wet, t, 0.05);
+    preDry.gain.setTargetAtTime(wet ? 0 : 1, t, 0.05);
+
+    preSatNode.curve = makeTubeCurve(state.preDrive);
+
+    preWarmNode.gain.setTargetAtTime(
+      state.preampOn ? (state.preWarmth*0.08) : 0, t, 0.05);
+
+    preBodyNode.gain.setTargetAtTime(
+      state.preampOn ? state.preBody : 0, t, 0.05);
+
+    prePresenceNode.gain.setTargetAtTime(
+      state.preampOn ? state.prePresence : 0, t, 0.05);
+
+    preDeHarshNode.gain.setTargetAtTime(
+      state.preampOn ? -state.preDeHarsh : 0, t, 0.05);
+
+    preAirNode.gain.setTargetAtTime(
+      state.preampOn ? state.preAir : 0, t, 0.05);
+
+    preOutNode.gain.setTargetAtTime(
+      state.preampOn ? dbLinear(state.preOut) : 1, t, 0.05);
+  }catch(e){}
+
+  // ─── NEW: Brightness apply ─────────────────────────────────
+  try{
+    const on = state.brightOn ? 1 : 0;
+    brightClarity.gain.setTargetAtTime(
+      on ? state.brightClarity : 0, t, 0.05);
+    brightPresence.gain.setTargetAtTime(
+      on ? state.brightPresence : 0, t, 0.05);
+    brightAir.gain.setTargetAtTime(
+      on ? state.brightAir : 0, t, 0.05);
+    brightSat.curve = makeBrightCurve(on ? state.brightHarm : 0);
+    brightWet.gain.setTargetAtTime(
+      on ? (state.brightHarm/100) * 0.6 : 0, t, 0.05);
+    brightDry.gain.setTargetAtTime(1, t, 0.05);
+    brightMakeup.gain.setTargetAtTime(
+      on ? dbLinear(state.brightAmount) : 1, t, 0.05);
+  }catch(e){}
+
+  try{
+    if(state.antiDistOn){
+      const amt = state.antiDistAmt/100;
+      antiComp.threshold.setTargetAtTime(state.antiDistThr, t, 0.05);
+      antiComp.knee.setTargetAtTime(4 + amt*8, t, 0.05);
+      antiComp.ratio.setTargetAtTime(4 + amt*16, t, 0.05);
+      antiComp.attack.setTargetAtTime(Math.max(0.001, state.antiDistSpeed/3000), t, 0.05);
+      antiComp.release.setTargetAtTime(0.1 + amt*0.2, t, 0.05);
+      antiMakeup.gain.setTargetAtTime(1 + amt*0.6, t, 0.05);
+    } else {
+      antiComp.threshold.setTargetAtTime(0, t, 0.05);
+      antiComp.ratio.setTargetAtTime(1, t, 0.05);
+      antiMakeup.gain.setTargetAtTime(1, t, 0.05);
+    }
+  }catch(e){}
+
+  updateLabels();
+}
+
+function updateLabels(){
+  $('vVol').textContent=Math.round(state.volume*100)+'%';
+  $('vBoost').textContent=state.boostDB+' dB';
+  $('vGain').textContent=state.gain.toFixed(1)+'x';
+  $('vBass').textContent=state.bass+' dB';
+  $('vBassF').textContent=state.bassFreq+' Hz';
+  $('vMid').textContent=state.mid+' dB';
+  $('vMidF').textContent=state.midFreq+' Hz';
+  $('vTreble').textContent=state.treble+' dB';
+  $('vTrebleF').textContent=state.trebleFreq+' Hz';
+  $('vSat').textContent=state.sat+'%';
+  $('vExc').textContent=state.exc+' dB';
+  // NEW: Brightness
+  $('vBrightAmount').textContent=state.brightAmount+' dB';
+  $('vBrightAir').textContent=state.brightAir+' dB';
+  $('vBrightPresence').textContent=state.brightPresence+' dB';
+  $('vBrightClarity').textContent=state.brightClarity+' dB';
+  $('vBrightHarm').textContent=state.brightHarm+'%';
+  const bb = $('brightBanner');
+  if(bb) bb.classList.toggle('on', state.brightOn);
+  // Vocal
+  $('vVocalBoost').textContent=state.vocalBoost+'%';
+  $('vVocalFreq').textContent=state.vocalFreq+' Hz';
+  $('vVocalQ').textContent=state.vocalQ.toFixed(1);
+  $('vDeEss').textContent=state.deEss+' dB';
+  $('vPitch').textContent=state.pitch;
+  $('vRate').textContent=state.rate.toFixed(2)+'x';
+  $('vFormant').textContent=state.formant;
+  $('vRobot').textContent=state.robot+'%';
+  $('vSplitAmt').textContent=state.splitAmt+'%';
+  $('vWidth').textContent=state.width+'%';
+  $('vRev').textContent=state.rev+'%';
+  $('vChorusRate').textContent=state.chorusRate.toFixed(1)+' Hz';
+  $('vChorusDepth').textContent=state.chorusDepth+'%';
+  $('vChorusMix').textContent=state.chorusMix+'%';
+  $('vPhaserRate').textContent=state.phaserRate.toFixed(2)+' Hz';
+  $('vPhaserDepth').textContent=state.phaserDepth+'%';
+  $('vPhaserMix').textContent=state.phaserMix+'%';
+  $('vDelayTime').textContent=state.delayTime.toFixed(2)+' s';
+  $('vDelayFeedback').textContent=state.delayFeedback+'%';
+  $('vDelayMix').textContent=state.delayMix+'%';
+  $('vCompThreshold').textContent=state.compThreshold+' dB';
+  $('vCompKnee').textContent=state.compKnee+' dB';
+  $('vCompRatio').textContent=state.compRatio.toFixed(1)+':1';
+  $('vCompAttack').textContent=state.compAttack.toFixed(3)+' s';
+  $('vCompRelease').textContent=state.compRelease.toFixed(2)+' s';
+  $('vCompMakeup').textContent=state.compMakeup+' dB';
+  $('vSpatialPan').textContent=state.spatialPan;
+  $('vSpatialWidth').textContent=state.spatialWidth+'%';
+  $('vHaas').textContent=state.haas+' ms';
+  $('vRotateSpeed').textContent=state.rotateSpeed.toFixed(2)+' Hz';
+  $('vBitrate').textContent=state.exportBitrate+' kbps';
+  $('vPreDrive').textContent=state.preDrive+'%';
+  $('vPreWarmth').textContent=state.preWarmth+'%';
+  $('vPreAir').textContent=state.preAir+' dB';
+  $('vPreBody').textContent=state.preBody+' dB';
+  $('vPrePresence').textContent=state.prePresence+' dB';
+  $('vPreDeHarsh').textContent=state.preDeHarsh+' dB';
+  $('vPreOut').textContent=state.preOut+' dB';
+  $('vAntiDistAmt').textContent=state.antiDistAmt+'%';
+  $('vAntiDistThr').textContent=state.antiDistThr+' dB';
+  $('vAntiDistSpeed').textContent=state.antiDistSpeed+' ms';
+  const glow = $('preampGlow');
+  if(glow){
+    glow.classList.toggle('on', state.preampOn);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  FILE + PLAYBACK
+// ═══════════════════════════════════════════════════════════════════════════
+const drop=$('drop'), fileInput=$('fileInput');
+const trackInfo=$('trackInfo'), trackName=$('trackName'), trackMeta=$('trackMeta');
+const progressWrap=$('progressWrap'), progressBar=$('progressBar'), progressFill=$('progressFill');
+const timeNow=$('timeNow'), timeEnd=$('timeEnd');
+const btnPlay=$('btnPlay'), btnBack=$('btnBack'), btnFwd=$('btnFwd');
+const btnLoop=$('btnLoop'), btnDl=$('btnDl');
+
+let currentFileName='';
+
+function fmtTime(s){
+  if(!isFinite(s))return '0:00';
+  s=Math.max(0,Math.floor(s));
+  return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+}
+function fmtSize(b){
+  if(b<1024)return b+' B';
+  if(b<1048576)return (b/1024).toFixed(1)+' KB';
+  return (b/1048576).toFixed(2)+' MB';
+}
+
+function loadFile(file){
+  if(!file)return;
+  if(!file.type.startsWith('audio/')&&!/\.(mp3|wav|m4a|flac|ogg|opus|aac)$/i.test(file.name)){
+    toastMsg('❌ File không phải nhạc!');return;
+  }
+  initGraph();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+
+  const url=URL.createObjectURL(file);
+  audioEl.src=url;
+  audioEl.load();
+  currentFileName=file.name;
+
+  trackInfo.style.display='flex';
+  progressWrap.style.display='flex';
+  trackName.textContent=file.name;
+  trackMeta.textContent=fmtSize(file.size)+' · '+(file.type||'audio');
+  btnPlay.disabled=btnBack.disabled=btnFwd.disabled=btnDl.disabled=false;
+  $('btnExportAudio').disabled=false;
+  $('btnExportHi').disabled=false;
+
+  audioEl.onloadedmetadata=()=>{
+    timeEnd.textContent=fmtTime(audioEl.duration);
+    toastMsg('✅ Đã tải: '+file.name);
+  };
+  audioEl.onerror=()=>toastMsg('❌ Không đọc được file!');
+}
+
+drop.addEventListener('click',()=>fileInput.click());
+fileInput.addEventListener('change',e=>loadFile(e.target.files[0]));
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{
+  e.preventDefault();drop.classList.add('drag');
+}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{
+  e.preventDefault();drop.classList.remove('drag');
+}));
+drop.addEventListener('drop',e=>{
+  const f=e.dataTransfer.files[0];
+  if(f)loadFile(f);
+});
+
+function togglePlay(){
+  if(!audioEl||!audioEl.src)return;
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  if(audioEl.paused){audioEl.play();btnPlay.textContent='⏸';}
+  else{audioEl.pause();btnPlay.textContent='▶';}
+}
+
+btnPlay.addEventListener('click',togglePlay);
+btnBack.addEventListener('click',()=>audioEl.currentTime=Math.max(0,audioEl.currentTime-5));
+btnFwd.addEventListener('click',()=>audioEl.currentTime=Math.min(audioEl.duration||0,audioEl.currentTime+5));
+btnLoop.addEventListener('click',()=>{
+  state.loop=!state.loop;
+  btnLoop.style.background=state.loop?'linear-gradient(135deg,#ff2d55,#7c4dff)':'';
+  toastMsg(state.loop?'🔁 Bật lặp':'🔁 Tắt lặp');
+});
+btnDl.addEventListener('click',()=>{
+  if(!audioEl||!audioEl.src)return;
+  const a=document.createElement('a');
+  a.href=audioEl.src;
+  a.download=currentFileName||'music';
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>a.remove(),100);
+});
+progressBar.addEventListener('click',e=>{
+  if(!audioEl||!audioEl.duration)return;
+  const rect=progressBar.getBoundingClientRect();
+  audioEl.currentTime=((e.clientX-rect.left)/rect.width)*audioEl.duration;
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  BIND SLIDERS
+// ═══════════════════════════════════════════════════════════════════════════
+function bind(id,key,transform){
+  const el=$(id);
+  if(!el)return;
+  el.addEventListener('input',()=>{
+    let v=parseFloat(el.value);
+    if(transform)v=transform(v);
+    state[key]=v;
+    applyState();
+  });
+}
+
+bind('sVol','volume',v=>v/100);
+bind('sBoost','boostDB');
+bind('sGain','gain');
+bind('sBass','bass');
+bind('sBassF','bassFreq');
+bind('sMid','mid');
+bind('sMidF','midFreq');
+bind('sTreble','treble');
+bind('sTrebleF','trebleFreq');
+bind('sSat','sat');
+bind('sExc','exc');
+// NEW: Brightness
+bind('sBrightAmount','brightAmount');
+bind('sBrightAir','brightAir');
+bind('sBrightPresence','brightPresence');
+bind('sBrightClarity','brightClarity');
+bind('sBrightHarm','brightHarm');
+// Vocal
+bind('sVocalBoost','vocalBoost');
+bind('sVocalFreq','vocalFreq');
+bind('sVocalQ','vocalQ');
+bind('sDeEss','deEss');
+bind('sPitch','pitch');
+bind('sRate','rate');
+bind('sFormant','formant');
+bind('sRobot','robot');
+bind('sSplitAmt','splitAmt');
+bind('sWidth','width');
+bind('sRev','rev');
+bind('sChorusRate','chorusRate');
+bind('sChorusDepth','chorusDepth');
+bind('sChorusMix','chorusMix');
+bind('sPhaserRate','phaserRate');
+bind('sPhaserDepth','phaserDepth');
+bind('sPhaserMix','phaserMix');
+bind('sDelayTime','delayTime');
+bind('sDelayFeedback','delayFeedback');
+bind('sDelayMix','delayMix');
+bind('sCompThreshold','compThreshold');
+bind('sCompKnee','compKnee');
+bind('sCompRatio','compRatio');
+bind('sCompAttack','compAttack');
+bind('sCompRelease','compRelease');
+bind('sCompMakeup','compMakeup');
+bind('sSpatialPan','spatialPan');
+bind('sSpatialWidth','spatialWidth');
+bind('sHaas','haas');
+bind('sRotateSpeed','rotateSpeed');
+bind('sBitrate','exportBitrate');
+bind('sPreDrive','preDrive');
+bind('sPreWarmth','preWarmth');
+bind('sPreAir','preAir');
+bind('sPreBody','preBody');
+bind('sPrePresence','prePresence');
+bind('sPreDeHarsh','preDeHarsh');
+bind('sPreOut','preOut');
+bind('sAntiDistAmt','antiDistAmt');
+bind('sAntiDistThr','antiDistThr');
+bind('sAntiDistSpeed','antiDistSpeed');
+
+const eqBandsEl=$('eqBands');
+EQ_LABELS.forEach((lb,i)=>{
+  const row=document.createElement('div');
+  row.className='slider-row';
+  row.innerHTML=`<div class="top"><b>${lb} Hz</b><span id="vEq${i}">0</span></div>
+    <input type="range" id="sEq${i}" min="-20" max="20" step="0.5" value="0">`;
+  eqBandsEl.appendChild(row);
+});
+for(let i=0;i<10;i++){
+  const el=$('sEq'+i), lbl=$('vEq'+i);
+  el.addEventListener('input',()=>{
+    state.eqBands[i]=parseFloat(el.value);
+    lbl.textContent=state.eqBands[i];
+    applyState();
+  });
+}
+
+$('vocalOn').addEventListener('change',e=>{state.vocalOn=e.target.checked;applyState();});
+$('voiceOn').addEventListener('change',e=>{state.voiceOn=e.target.checked;applyState();});
+$('reverbOn').addEventListener('change',e=>{state.reverbOn=e.target.checked;applyState();});
+$('limiterOn').addEventListener('change',e=>{state.limiterOn=e.target.checked;applyState();});
+$('softClipOn').addEventListener('change',e=>{state.softClipOn=e.target.checked;applyState();});
+$('chorusOn').addEventListener('change',e=>{state.chorusOn=e.target.checked;applyState();});
+$('phaserOn').addEventListener('change',e=>{state.phaserOn=e.target.checked;applyState();});
+$('delayOn').addEventListener('change',e=>{state.delayOn=e.target.checked;applyState();});
+$('compOn').addEventListener('change',e=>{state.compOn=e.target.checked;applyState();});
+$('haasOn').addEventListener('change',e=>{state.haasOn=e.target.checked;applyState();});
+$('rotateOn').addEventListener('change',e=>{state.rotateOn=e.target.checked;applyState();});
+$('preampOn').addEventListener('change',e=>{state.preampOn=e.target.checked;applyState();});
+$('antiDistOn').addEventListener('change',e=>{state.antiDistOn=e.target.checked;applyState();});
+// NEW
+$('brightOn').addEventListener('change',e=>{state.brightOn=e.target.checked;applyState();});
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  PRESETS
+// ═══════════════════════════════════════════════════════════════════════════
+const PRESETS={
+  flat:  {volume:1.0,boostDB:0,gain:1,bass:0,mid:0,treble:0,sat:0,exc:0},
+  live:  {volume:1.1,boostDB:3000,gain:1.5,bass:5,mid:2,treble:3,sat:10,exc:3},
+  bass:  {volume:1.1,boostDB:8000,gain:2,bass:20,mid:-2,treble:2,sat:15,exc:2},
+  club:  {volume:1.3,boostDB:15000,gain:3,bass:15,mid:0,treble:6,sat:20,exc:5},
+  vocal: {volume:1.2,boostDB:6000,gain:2,bass:-3,mid:3,treble:5,sat:8,exc:4},
+  max:   {volume:1.6,boostDB:40000,gain:5,bass:30,mid:0,treble:10,sat:35,exc:8}
+};
+
+document.querySelectorAll('.preset[data-preset]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const p=PRESETS[btn.dataset.preset];
+    if(!p)return;
+    Object.assign(state,p);
+    state.preset=btn.dataset.preset;
+    document.querySelectorAll('.preset[data-preset]').forEach(b=>
+      b.classList.toggle('active',b.dataset.preset===state.preset));
+    $('sVol').value=Math.round(state.volume*100);
+    $('sBoost').value=state.boostDB;
+    $('sGain').value=state.gain;
+    $('sBass').value=state.bass;
+    $('sMid').value=state.mid;
+    $('sTreble').value=state.treble;
+    $('sSat').value=state.sat;
+    $('sExc').value=state.exc;
+    applyState();
+    toastMsg('🎛️ Preset: '+btn.textContent.trim());
+  });
+});
+
+// ─── NEW: BRIGHTNESS PRESETS ───────────────────────────────
+const BRIGHT_PRESETS = {
+  off:    { brightOn:false },
+  soft:   { brightOn:true, brightAmount:4,  brightAir:3,  brightPresence:2,  brightClarity:2, brightHarm:12 },
+  bright: { brightOn:true, brightAmount:8,  brightAir:5,  brightPresence:4,  brightClarity:3, brightHarm:28 },
+  hifi:   { brightOn:true, brightAmount:12, brightAir:8,  brightPresence:6,  brightClarity:4, brightHarm:45 },
+  studio: { brightOn:true, brightAmount:6,  brightAir:6,  brightPresence:3,  brightClarity:3, brightHarm:22 },
+  max:    { brightOn:true, brightAmount:18, brightAir:14, brightPresence:12, brightClarity:10,brightHarm:70 },
+};
+document.querySelectorAll('.preset[data-bright]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const p = BRIGHT_PRESETS[btn.dataset.bright];
+    if(!p) return;
+    Object.assign(state, {
+      brightOn:false, brightAmount:0, brightAir:0,
+      brightPresence:0, brightClarity:0, brightHarm:0
+    });
+    Object.assign(state, p);
+    state.brightPreset = btn.dataset.bright;
+
+    $('brightOn').checked = state.brightOn;
+    $('sBrightAmount').value = state.brightAmount;
+    $('sBrightAir').value = state.brightAir;
+    $('sBrightPresence').value = state.brightPresence;
+    $('sBrightClarity').value = state.brightClarity;
+    $('sBrightHarm').value = state.brightHarm;
+
+    document.querySelectorAll('.preset[data-bright]').forEach(b=>
+      b.classList.toggle('active', b.dataset.bright===state.brightPreset));
+    applyState();
+    toastMsg('✨ Brightness: '+btn.textContent.trim());
+  });
+});
+
+const VOCAL_PRESETS = {
+  off:    { vocalOn:false, vocalBoost:100,   vocalFreq:1500, vocalQ:1.0, deEss:0 },
+  soft:   { vocalOn:true,  vocalBoost:200,   vocalFreq:1500, vocalQ:1.0, deEss:2 },
+  strong: { vocalOn:true,  vocalBoost:1000,  vocalFreq:1800, vocalQ:1.2, deEss:4 },
+  max:    { vocalOn:true,  vocalBoost:3000,  vocalFreq:2000, vocalQ:1.5, deEss:6 },
+  insane: { vocalOn:true,  vocalBoost:6000,  vocalFreq:2200, vocalQ:2.0, deEss:10 },
+  nuke:   { vocalOn:true,  vocalBoost:10000, vocalFreq:2500, vocalQ:2.5, deEss:15 },
+};
+
+document.querySelectorAll('.preset[data-vocal]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const p=VOCAL_PRESETS[btn.dataset.vocal];
+    if(!p)return;
+    Object.assign(state,p);
+    state.vocalPreset=btn.dataset.vocal;
+    $('vocalOn').checked=state.vocalOn;
+    $('sVocalBoost').value=state.vocalBoost;
+    $('sVocalFreq').value=state.vocalFreq;
+    $('sVocalQ').value=state.vocalQ;
+    $('sDeEss').value=state.deEss;
+    document.querySelectorAll('.preset[data-vocal]').forEach(b=>
+      b.classList.toggle('active',b.dataset.vocal===state.vocalPreset));
+    applyState();
+    toastMsg('🎤 Vocal: '+btn.textContent.trim());
+  });
+});
+
+const PREAMP_PRESETS = {
+  off:     { preampOn:false },
+  soft:    { preampOn:true, preDrive:12, preWarmth:30, preAir:2, preBody:1.5, prePresence:0.5, preDeHarsh:1, preOut:1 },
+  warm:    { preampOn:true, preDrive:25, preWarmth:55, preAir:1, preBody:3,   prePresence:0.5, preDeHarsh:1.5, preOut:1 },
+  studio:  { preampOn:true, preDrive:20, preWarmth:25, preAir:3, preBody:1,   prePresence:2,   preDeHarsh:1,   preOut:0.5 },
+  tube:    { preampOn:true, preDrive:45, preWarmth:60, preAir:1.5, preBody:4, prePresence:1,   preDeHarsh:2,   preOut:1 },
+  silk:    { preampOn:true, preDrive:18, preWarmth:40, preAir:4, preBody:2,   prePresence:1.5, preDeHarsh:2.5, preOut:1 },
+  asrmax:  { preampOn:true, preDrive:8,  preWarmth:70, preAir:5, preBody:4,   prePresence:0,   preDeHarsh:4,   preOut:2 },
+  vocal:   { preampOn:true, preDrive:30, preWarmth:35, preAir:3, preBody:2,   prePresence:3,   preDeHarsh:2,   preOut:1 },
+  master:  { preampOn:true, preDrive:55, preWarmth:45, preAir:2, preBody:3,   prePresence:2,   preDeHarsh:3,   preOut:1.5 },
+};
+
+document.querySelectorAll('.preset[data-preamp]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const p = PREAMP_PRESETS[btn.dataset.preamp];
+    if(!p) return;
+    Object.assign(state, {
+      preampOn:false, preDrive:0, preWarmth:0, preAir:0, preBody:0,
+      prePresence:0, preDeHarsh:0, preOut:0
+    });
+    Object.assign(state, p);
+    state.preampPreset = btn.dataset.preamp;
+
+    $('preampOn').checked = state.preampOn;
+    $('sPreDrive').value = state.preDrive;
+    $('sPreWarmth').value = state.preWarmth;
+    $('sPreAir').value = state.preAir;
+    $('sPreBody').value = state.preBody;
+    $('sPrePresence').value = state.prePresence;
+    $('sPreDeHarsh').value = state.preDeHarsh;
+    $('sPreOut').value = state.preOut;
+
+    document.querySelectorAll('.preset[data-preamp]').forEach(b=>
+      b.classList.toggle('active', b.dataset.preamp===state.preampPreset));
+    applyState();
+    toastMsg('🎙️ Preamp: '+btn.textContent.trim());
+  });
+});
+
+const EQ_PRESETS={
+  flat:[0,0,0,0,0,0,0,0,0,0],
+  pop:[1,2,3,2,0,-1,1,2,3,2],
+  rock:[4,3,2,0,-1,-2,0,2,3,4],
+  jazz:[3,2,1,1,0,0,1,2,2,3],
+  classical:[2,1,0,0,0,0,-1,-1,1,2],
+  custom:null
+};
+document.querySelectorAll('.preset[data-eq]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const key=btn.dataset.eq, arr=EQ_PRESETS[key];
+    if(!arr)return;
+    state.eqBands=arr.slice();
+    state.eqPreset=key;
+    for(let i=0;i<10;i++){
+      $('sEq'+i).value=arr[i];
+      $('vEq'+i).textContent=arr[i];
+    }
+    document.querySelectorAll('.preset[data-eq]').forEach(b=>
+      b.classList.toggle('active',b.dataset.eq===key));
+    applyState();
+    toastMsg('🎚️ EQ: '+btn.textContent.trim());
+  });
+});
+
+const VOICE_PRESETS={
+  none:{pitch:0,rate:1.0,formant:0,robot:0},
+  baby:{pitch:8,rate:1.15,formant:8,robot:0},
+  child:{pitch:5,rate:1.08,formant:5,robot:0},
+  female:{pitch:3,rate:1.0,formant:4,robot:0},
+  male:{pitch:-3,rate:1.0,formant:-3,robot:0},
+  deep:{pitch:-6,rate:0.95,formant:-6,robot:0},
+  demon:{pitch:-8,rate:0.9,formant:-8,robot:0.3},
+  robot:{pitch:0,rate:1.0,formant:0,robot:0.85},
+  alien:{pitch:5,rate:0.9,formant:3,robot:0.5},
+  chipmunk:{pitch:12,rate:1.4,formant:6,robot:0}
+};
+document.querySelectorAll('.preset[data-voice]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const p=VOICE_PRESETS[btn.dataset.voice];
+    if(!p)return;
+    Object.assign(state,p);
+    state.voicePreset=btn.dataset.voice;
+    state.voiceOn=true;
+    $('voiceOn').checked=true;
+    $('sPitch').value=p.pitch;
+    $('sRate').value=p.rate;
+    $('sFormant').value=p.formant;
+    $('sRobot').value=Math.round(p.robot*100);
+    document.querySelectorAll('.preset[data-voice]').forEach(b=>
+      b.classList.toggle('active',b.dataset.voice===state.voicePreset));
+    applyState();
+    toastMsg('🗣️ Giọng: '+btn.textContent.trim());
+  });
+});
+
+document.querySelectorAll('.preset[data-split]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    state.split=btn.dataset.split;
+    document.querySelectorAll('.preset[data-split]').forEach(b=>
+      b.classList.toggle('active',b.dataset.split===state.split));
+    applyState();
+    const labels={off:'Tắt',vocal:'Giọng hát',inst:'Nhạc nền'};
+    toastMsg('✂️ '+labels[state.split]);
+  });
+});
+
+const COMP_PRESETS = {
+  off:      { compOn:false },
+  gentle:   { compOn:true, compThreshold:-14, compKnee:20, compRatio:2,   compAttack:0.02,  compRelease:0.25, compMakeup:3 },
+  punch:    { compOn:true, compThreshold:-20, compKnee:8,  compRatio:6,   compAttack:0.005, compRelease:0.15, compMakeup:6 },
+  loud:     { compOn:true, compThreshold:-30, compKnee:6,  compRatio:8,   compAttack:0.003, compRelease:0.12, compMakeup:10 },
+  broadcast:{ compOn:true, compThreshold:-24, compKnee:4,  compRatio:12,  compAttack:0.002, compRelease:0.1,  compMakeup:14 },
+  limit:    { compOn:true, compThreshold:-3,  compKnee:0,  compRatio:20,  compAttack:0.001, compRelease:0.05, compMakeup:4 },
+};
+document.querySelectorAll('.preset[data-comp]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const p = COMP_PRESETS[btn.dataset.comp];
+    if(!p) return;
+    Object.assign(state, p);
+    if(state.compOn === undefined) state.compOn = true;
+    $('compOn').checked = state.compOn;
+    if(p.compThreshold!==undefined) $('sCompThreshold').value = p.compThreshold;
+    if(p.compKnee!==undefined) $('sCompKnee').value = p.compKnee;
+    if(p.compRatio!==undefined) $('sCompRatio').value = p.compRatio;
+    if(p.compAttack!==undefined) $('sCompAttack').value = p.compAttack;
+    if(p.compRelease!==undefined) $('sCompRelease').value = p.compRelease;
+    if(p.compMakeup!==undefined) $('sCompMakeup').value = p.compMakeup;
+    document.querySelectorAll('.preset[data-comp]').forEach(b=>
+      b.classList.toggle('active', b.dataset.comp===btn.dataset.comp));
+    applyState();
+    toastMsg('🎚️ Comp: '+btn.textContent.trim());
+  });
+});
+
+const SPATIAL_PRESETS = {
+  flat:     { spatialPan:0,   spatialWidth:100, haasOn:false, haas:15, rotateOn:false },
+  wide:     { spatialPan:0,   spatialWidth:180, haasOn:false, haas:15, rotateOn:false },
+  club:     { spatialPan:-20, spatialWidth:140, haasOn:true,  haas:12, rotateOn:false },
+  concert:  { spatialPan:0,   spatialWidth:160, haasOn:true,  haas:22, rotateOn:false },
+  surround: { spatialPan:0,   spatialWidth:200, haasOn:true,  haas:28, rotateOn:false },
+  rotate:   { spatialPan:80,  spatialWidth:120, haasOn:false, haas:15, rotateOn:true, rotateSpeed:0.3 },
+};
+document.querySelectorAll('.preset[data-spat]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const p = SPATIAL_PRESETS[btn.dataset.spat];
+    if(!p) return;
+    Object.assign(state, p);
+    $('haasOn').checked = state.haasOn;
+    $('rotateOn').checked = state.rotateOn;
+    $('sSpatialPan').value = state.spatialPan;
+    $('sSpatialWidth').value = state.spatialWidth;
+    $('sHaas').value = state.haas;
+    if(p.rotateSpeed) $('sRotateSpeed').value = p.rotateSpeed;
+    document.querySelectorAll('.preset[data-spat]').forEach(b=>
+      b.classList.toggle('active', b.dataset.spat===btn.dataset.spat));
+    applyState();
+    toastMsg('🌌 Không gian: '+btn.textContent.trim());
+  });
+});
+
+document.querySelectorAll('.preset[data-format]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    state.exportFormat = btn.dataset.format;
+    document.querySelectorAll('.preset[data-format]').forEach(b=>
+      b.classList.toggle('active', b.dataset.format===state.exportFormat));
+    toastMsg('💾 Định dạng: '+btn.textContent.trim());
+  });
+});
+document.querySelectorAll('.preset[data-sr]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    state.exportSampleRate = parseInt(btn.dataset.sr,10);
+    document.querySelectorAll('.preset[data-sr]').forEach(b=>
+      b.classList.toggle('active', b.dataset.sr===btn.dataset.sr));
+    toastMsg('🎚️ Sample rate: '+btn.textContent.trim());
+  });
+});
+document.querySelectorAll('.chip[data-br]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    state.exportBitrate = parseInt(btn.dataset.br,10);
+    $('sBitrate').value = state.exportBitrate;
+    document.querySelectorAll('.chip[data-br]').forEach(b=>
+      b.classList.toggle('active', b.dataset.br===btn.dataset.br));
+    updateLabels();
+  });
+});
+
+$('btnReset').addEventListener('click',()=>{
+  Object.assign(state,{
+    loop:false,volume:1.0,boostDB:0,gain:1,
+    bass:0,bassFreq:200,mid:0,midFreq:1000,treble:0,trebleFreq:3000,
+    sat:0,exc:0,eqBands:[0,0,0,0,0,0,0,0,0,0],
+    preset:'flat',eqPreset:'flat',
+    brightOn:false,brightAmount:0,brightAir:0,brightPresence:0,brightClarity:0,brightHarm:0,brightPreset:'off',
+    vocalOn:false,vocalBoost:100,vocalFreq:1500,vocalQ:1.0,deEss:0,vocalPreset:'off',
+    voiceOn:false,voicePreset:'none',pitch:0,rate:1.0,formant:0,robot:0,
+    split:'off',splitAmt:100,width:100,
+    reverbOn:false,rev:0,limiterOn:true,softClipOn:true,
+    chorusOn:false,chorusRate:1.5,chorusDepth:30,chorusMix:0,
+    phaserOn:false,phaserRate:0.5,phaserDepth:50,phaserMix:0,
+    delayOn:false,delayTime:0.3,delayFeedback:30,delayMix:0,
+    compOn:false,compThreshold:-20,compKnee:10,compRatio:4,
+    compAttack:0.01,compRelease:0.2,compMakeup:0,
+    spatialPan:0,spatialWidth:100,haasOn:false,haas:15,
+    rotateOn:false,rotateSpeed:0.3,
+    preampOn:false,preDrive:0,preWarmth:0,preAir:0,preBody:0,
+    prePresence:0,preDeHarsh:0,preOut:0,preampPreset:'off',
+    antiDistOn:true,antiDistAmt:70,antiDistThr:-6,antiDistSpeed:60,
+  });
+  $('sVol').value=100;$('sBoost').value=0;$('sGain').value=1;
+  $('sBass').value=0;$('sBassF').value=200;
+  $('sMid').value=0;$('sMidF').value=1000;
+  $('sTreble').value=0;$('sTrebleF').value=3000;
+  $('sSat').value=0;$('sExc').value=0;
+  $('sBrightAmount').value=0;$('sBrightAir').value=0;
+  $('sBrightPresence').value=0;$('sBrightClarity').value=0;$('sBrightHarm').value=0;
+  $('sVocalBoost').value=100;$('sVocalFreq').value=1500;
+  $('sVocalQ').value=1;$('sDeEss').value=0;
+  $('sPitch').value=0;$('sRate').value=1;$('sFormant').value=0;$('sRobot').value=0;
+  $('sSplitAmt').value=100;$('sWidth').value=100;$('sRev').value=0;
+  $('sChorusRate').value=1.5;$('sChorusDepth').value=30;$('sChorusMix').value=0;
+  $('sPhaserRate').value=0.5;$('sPhaserDepth').value=50;$('sPhaserMix').value=0;
+  $('sDelayTime').value=0.3;$('sDelayFeedback').value=30;$('sDelayMix').value=0;
+  $('sCompThreshold').value=-20;$('sCompKnee').value=10;$('sCompRatio').value=4;
+  $('sCompAttack').value=0.01;$('sCompRelease').value=0.2;$('sCompMakeup').value=0;
+  $('sSpatialPan').value=0;$('sSpatialWidth').value=100;$('sHaas').value=15;$('sRotateSpeed').value=0.3;
+  $('sPreDrive').value=0;$('sPreWarmth').value=0;$('sPreAir').value=0;
+  $('sPreBody').value=0;$('sPrePresence').value=0;$('sPreDeHarsh').value=0;$('sPreOut').value=0;
+  $('sAntiDistAmt').value=70;$('sAntiDistThr').value=-6;$('sAntiDistSpeed').value=60;
+  $('vocalOn').checked=false;$('voiceOn').checked=false;
+  $('reverbOn').checked=false;$('limiterOn').checked=true;$('softClipOn').checked=true;
+  $('chorusOn').checked=false;$('phaserOn').checked=false;$('delayOn').checked=false;
+  $('compOn').checked=false;$('haasOn').checked=false;$('rotateOn').checked=false;
+  $('preampOn').checked=false;$('antiDistOn').checked=true;$('brightOn').checked=false;
+  for(let i=0;i<10;i++){$('sEq'+i).value=0;$('vEq'+i).textContent=0;}
+  document.querySelectorAll('.preset[data-preset]').forEach(b=>b.classList.toggle('active',b.dataset.preset==='flat'));
+  document.querySelectorAll('.preset[data-eq]').forEach(b=>b.classList.toggle('active',b.dataset.eq==='flat'));
+  document.querySelectorAll('.preset[data-voice]').forEach(b=>b.classList.toggle('active',b.dataset.voice==='none'));
+  document.querySelectorAll('.preset[data-split]').forEach(b=>b.classList.toggle('active',b.dataset.split==='off'));
+  document.querySelectorAll('.preset[data-vocal]').forEach(b=>b.classList.toggle('active',b.dataset.vocal==='off'));
+  document.querySelectorAll('.preset[data-comp]').forEach(b=>b.classList.toggle('active',b.dataset.comp==='off'));
+  document.querySelectorAll('.preset[data-spat]').forEach(b=>b.classList.toggle('active',b.dataset.spat==='flat'));
+  document.querySelectorAll('.preset[data-preamp]').forEach(b=>b.classList.toggle('active',b.dataset.preamp==='off'));
+  document.querySelectorAll('.preset[data-bright]').forEach(b=>b.classList.toggle('active',b.dataset.bright==='off'));
+  btnLoop.style.background='';
+  applyState();
+  toastMsg('🔄 Đã reset');
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  METER
+// ═══════════════════════════════════════════════════════════════════════════
+const METER_BARS=24, meter=$('meter');
+for(let i=0;i<METER_BARS;i++){
+  const b=document.createElement('div');
+  b.className='bar';
+  meter.appendChild(b);
+}
+const barEls=Array.from(meter.children);
+
+function renderMeter(){
+  if(analyserNode){
+    const data=new Uint8Array(analyserNode.frequencyBinCount);
+    analyserNode.getByteFrequencyData(data);
+    const step=Math.floor(data.length/METER_BARS);
+    for(let i=0;i<METER_BARS;i++){
+      let s=0;
+      for(let j=0;j<step;j++)s+=data[i*step+j]||0;
+      const v=s/step/255;
+      barEls[i].style.height=Math.max(8,v*100)+'%';
+    }
+  }
+  requestAnimationFrame(renderMeter);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  OFFLINE GRAPH BUILDER (có Brightness + Khang)
+// ═══════════════════════════════════════════════════════════════════════════
+function buildOfflineGraph(ctx, useKhang){
+  const src = ctx.createBufferSource();
+
+  const bass = ctx.createBiquadFilter();
+  bass.type='lowshelf'; bass.frequency.value=state.bassFreq; bass.gain.value=state.bass;
+
+  const mid = ctx.createBiquadFilter();
+  mid.type='peaking'; mid.Q.value=1;
+  mid.frequency.value=state.midFreq; mid.gain.value=state.mid;
+
+  const treble = ctx.createBiquadFilter();
+  treble.type='highshelf'; treble.frequency.value=state.trebleFreq; treble.gain.value=state.treble;
+
+  const exc = ctx.createBiquadFilter();
+  exc.type='highshelf'; exc.frequency.value=8000; exc.gain.value=state.exc;
+
+  const eqs = EQ_FREQS.map((f,i)=>{
+    const b = ctx.createBiquadFilter();
+    b.type = i===0?'lowshelf':i===9?'highshelf':'peaking';
+    b.frequency.value = f;
+    b.gain.value = state.eqBands[i]||0;
+    return b;
+  });
+
+  const sat = ctx.createWaveShaper();
+  sat.curve = makeSatCurve(state.sat);
+  sat.oversample = '4x';
+
+  const vocal = ctx.createBiquadFilter();
+  vocal.type='peaking';
+  vocal.frequency.value = state.vocalFreq;
+  vocal.Q.value = state.vocalQ;
+  const vPct = state.vocalBoost;
+  let vFilterDb = 0;
+  if(state.vocalOn && vPct>100) vFilterDb = Math.min(20, Math.log10(vPct/100)*10);
+  vocal.gain.value = state.vocalOn ? vFilterDb : 0;
+
+  const vGain = ctx.createGain();
+  vGain.gain.value = state.vocalOn ? Math.max(0, vPct/100) : 1;
+
+  const deEss = ctx.createBiquadFilter();
+  deEss.type='highshelf'; deEss.frequency.value=6000;
+  deEss.gain.value = -state.deEss;
+
+  const f1 = ctx.createBiquadFilter();
+  f1.type='peaking'; f1.Q.value=3; f1.frequency.value=500;
+  f1.gain.value = state.formant*1.2;
+  const f2 = ctx.createBiquadFilter();
+  f2.type='peaking'; f2.Q.value=3; f2.frequency.value=1500;
+  f2.gain.value = state.formant*1.0;
+
+  const robotMix = ctx.createGain();
+  robotMix.gain.value = state.voiceOn ? (1 - state.robot*0.6) : 1;
+  const robotOsc = ctx.createOscillator();
+  robotOsc.type='sawtooth';
+  robotOsc.frequency.value = 50 + state.robot*200;
+  const robotGain = ctx.createGain();
+  robotGain.gain.value = state.voiceOn ? state.robot : 0;
+  robotOsc.connect(robotGain);
+  robotGain.connect(robotMix.gain);
+  robotOsc.start(0);
+
+  const gVol = ctx.createGain(); gVol.gain.value = state.volume;
+  const gRaw = ctx.createGain(); gRaw.gain.value = state.gain;
+  const gBoost = ctx.createGain();
+  try { gBoost.gain.value = dbToGain(state.boostDB); }
+  catch(e){ gBoost.gain.value = 1; }
+
+  const chDelay = ctx.createDelay(0.1);
+  chDelay.delayTime.value = 0.02;
+  const chLFO = ctx.createOscillator();
+  chLFO.type = 'sine'; chLFO.frequency.value = state.chorusRate;
+  const chLFOg = ctx.createGain();
+  chLFOg.gain.value = 0.003*(state.chorusDepth/100);
+  chLFO.connect(chLFOg); chLFOg.connect(chDelay.delayTime);
+  chLFO.start(0);
+  const chDry = ctx.createGain();
+  const chWet = ctx.createGain();
+  const cMix = state.chorusOn ? state.chorusMix/100 : 0;
+  chWet.gain.value = cMix;
+  chDry.gain.value = 1 - cMix*0.7;
+  const chSum = ctx.createGain();
+
+  const phStages = [];
+  for(let i=0;i<4;i++){
+    const ap = ctx.createBiquadFilter();
+    ap.type='allpass'; ap.frequency.value = 200 + i*300; ap.Q.value = 0.7;
+    phStages.push(ap);
+  }
+  const phLFO = ctx.createOscillator();
+  phLFO.type='sine'; phLFO.frequency.value = state.phaserRate;
+  const phLFOg = ctx.createGain();
+  phLFOg.gain.value = 1000*(state.phaserDepth/100);
+  phLFO.connect(phLFOg);
+  phStages.forEach(s => phLFOg.connect(s.frequency));
+  phLFO.start(0);
+  const phDry = ctx.createGain();
+  const phWet = ctx.createGain();
+  const pMix = state.phaserOn ? state.phaserMix/100 : 0;
+  phWet.gain.value = pMix;
+  phDry.gain.value = 1 - pMix*0.5;
+  const phSum = ctx.createGain();
+
+  const dNode = ctx.createDelay(2.0);
+  dNode.delayTime.value = state.delayTime;
+  const dFb = ctx.createGain(); dFb.gain.value = state.delayFeedback/100;
+  const dFilt = ctx.createBiquadFilter();
+  dFilt.type='lowpass'; dFilt.frequency.value = 4000;
+  const dWet = ctx.createGain();
+  const dDry = ctx.createGain();
+  const dMix = state.delayOn ? state.delayMix/100 : 0;
+  dWet.gain.value = dMix;
+  dDry.gain.value = 1;
+  const dSum = ctx.createGain();
+
+  const spPan = ctx.createStereoPanner();
+  spPan.pan.value = state.rotateOn ? 0 : state.spatialPan/100;
+  if(state.rotateOn){
+    const rOsc = ctx.createOscillator();
+    rOsc.type='sine'; rOsc.frequency.value = state.rotateSpeed;
+    const rG = ctx.createGain();
+    rG.gain.value = Math.min(1, state.spatialPan/100 + 0.9);
+    rOsc.connect(rG); rG.connect(spPan.pan);
+    rOsc.start(0);
+  }
+  const spSplit = ctx.createChannelSplitter(2);
+  const spMerge = ctx.createChannelMerger(2);
+  const spMid = ctx.createGain(); spMid.gain.value = 1;
+  const spSide = ctx.createGain(); spSide.gain.value = state.spatialWidth/100;
+
+  const hSplit = ctx.createChannelSplitter(2);
+  const hDL = ctx.createDelay(0.1); hDL.delayTime.value = state.haasOn ? state.haas/1000 : 0;
+  const hDR = ctx.createDelay(0.1); hDR.delayTime.value = 0;
+  const hMerge = ctx.createChannelMerger(2);
+
+  const splitter = ctx.createChannelSplitter(2);
+  const midG = ctx.createGain();
+  const sideL = ctx.createGain();
+  const sideR = ctx.createGain();
+  const merge = ctx.createChannelMerger(2);
+  const amt = state.splitAmt/100;
+  const w = state.width/100;
+  if(state.split==='vocal'){
+    midG.gain.value=1; sideL.gain.value=(1-amt)*w; sideR.gain.value=(1-amt)*w;
+  } else if(state.split==='inst'){
+    midG.gain.value=1-amt; sideL.gain.value=w; sideR.gain.value=w;
+  } else {
+    midG.gain.value=1; sideL.gain.value=w; sideR.gain.value=w;
+  }
+
+  const conv = ctx.createConvolver();
+  conv.buffer = buildReverbIR(ctx, 2.0);
+  const wet = ctx.createGain();
+  wet.gain.value = state.reverbOn ? state.rev/100 : 0;
+  const dry = ctx.createGain();
+  dry.gain.value = state.reverbOn ? (1-state.rev/200) : 1;
+
+  const lim = ctx.createDynamicsCompressor();
+  lim.threshold.value = state.limiterOn ? -1 : 0;
+  lim.knee.value = 0;
+  lim.ratio.value = 20;
+  lim.attack.value = 0.003;
+  lim.release.value = 0.1;
+
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = state.compOn ? state.compThreshold : 0;
+  comp.knee.value = state.compKnee;
+  comp.ratio.value = state.compOn ? state.compRatio : 1;
+  comp.attack.value = state.compAttack;
+  comp.release.value = state.compRelease;
+  const compMake = ctx.createGain();
+  compMake.gain.value = dbToGain(state.compOn ? state.compMakeup : 0);
+
+  const preSat = ctx.createWaveShaper();
+  preSat.curve = makeTubeCurve(state.preDrive);
+  preSat.oversample = '4x';
+
+  const preWarm = ctx.createBiquadFilter();
+  preWarm.type='lowshelf'; preWarm.frequency.value = 250;
+  preWarm.gain.value = state.preampOn ? (state.preWarmth*0.08) : 0;
+
+  const preBody = ctx.createBiquadFilter();
+  preBody.type='peaking'; preBody.Q.value = 0.9;
+  preBody.frequency.value = 250;
+  preBody.gain.value = state.preampOn ? state.preBody : 0;
+
+  const prePresence = ctx.createBiquadFilter();
+  prePresence.type='peaking'; prePresence.Q.value = 1.2;
+  prePresence.frequency.value = 3000;
+  prePresence.gain.value = state.preampOn ? state.prePresence : 0;
+
+  const preDeHarsh = ctx.createBiquadFilter();
+  preDeHarsh.type='peaking'; preDeHarsh.Q.value = 1.0;
+  preDeHarsh.frequency.value = 3200;
+  preDeHarsh.gain.value = state.preampOn ? -state.preDeHarsh : 0;
+
+  const preAir = ctx.createBiquadFilter();
+  preAir.type='highshelf'; preAir.frequency.value = 12000;
+  preAir.gain.value = state.preampOn ? state.preAir : 0;
+
+  const preOut = ctx.createGain();
+  preOut.gain.value = state.preampOn ? dbLinear(state.preOut) : 1;
+
+  const preDry = ctx.createGain();
+  preDry.gain.value = state.preampOn ? 0 : 1;
+  const preWet = ctx.createGain();
+  preWet.gain.value = state.preampOn ? 1 : 0;
+  const preSum = ctx.createGain();
+
+  const antiC = ctx.createDynamicsCompressor();
+  if(state.antiDistOn){
+    const aAmt = state.antiDistAmt/100;
+    antiC.threshold.value = state.antiDistThr;
+    antiC.knee.value = 4 + aAmt*8;
+    antiC.ratio.value = 4 + aAmt*16;
+    antiC.attack.value = Math.max(0.001, state.antiDistSpeed/3000);
+    antiC.release.value = 0.1 + aAmt*0.2;
+  } else {
+    antiC.threshold.value = 0;
+    antiC.ratio.value = 1;
+    antiC.attack.value = 0.01;
+    antiC.release.value = 0.1;
+  }
+  const antiMk = ctx.createGain();
+  antiMk.gain.value = state.antiDistOn ? (1 + (state.antiDistAmt/100)*0.6) : 1;
+
+  const clip = ctx.createWaveShaper();
+  clip.curve = state.softClipOn ? makeSoftClipCurve() : makeLinearCurve();
+  clip.oversample = '4x';
+
+  // ─── NEW: Brightness offline ─────────────────────────────
+  const bCh = buildBrightChain(ctx);
+  {
+    const on = state.brightOn ? 1 : 0;
+    bCh.clarity.gain.value = on ? state.brightClarity : 0;
+    bCh.presence.gain.value = on ? state.brightPresence : 0;
+    bCh.air.gain.value = on ? state.brightAir : 0;
+    bCh.sat.curve = makeBrightCurve(on ? state.brightHarm : 0);
+    bCh.wet.gain.value = on ? (state.brightHarm/100) * 0.6 : 0;
+    bCh.dry.gain.value = 1;
+    bCh.makeup.gain.value = on ? dbLinear(state.brightAmount) : 1;
+  }
+
+  let n = src;
+  n.connect(bass); n=bass;
+  n.connect(mid); n=mid;
+  n.connect(treble); n=treble;
+  eqs.forEach(f=>{ n.connect(f); n=f; });
+  n.connect(exc); n=exc;
+  n.connect(sat); n=sat;
+  n.connect(vocal); n=vocal;
+  n.connect(vGain); n=vGain;
+  n.connect(deEss); n=deEss;
+  n.connect(f1); n=f1;
+  n.connect(f2); n=f2;
+  n.connect(robotMix); n=robotMix;
+
+  n.connect(preDry);
+  n.connect(preSat);
+  preSat.connect(preWarm);
+  preWarm.connect(preBody);
+  preBody.connect(prePresence);
+  prePresence.connect(preDeHarsh);
+  preDeHarsh.connect(preAir);
+  preAir.connect(preOut);
+  preOut.connect(preWet);
+  preDry.connect(preSum);
+  preWet.connect(preSum);
+  n = preSum;
+
+  n.connect(gVol); n=gVol;
+  n.connect(gRaw); n=gRaw;
+  n.connect(gBoost); n=gBoost;
+
+  n.connect(chDry); n.connect(chDelay);
+  chDelay.connect(chWet);
+  chDry.connect(chSum); chWet.connect(chSum);
+  n = chSum;
+
+  n.connect(phDry); n.connect(phStages[0]);
+  phStages[0].connect(phStages[1]);
+  phStages[1].connect(phStages[2]);
+  phStages[2].connect(phStages[3]);
+  phStages[3].connect(phWet);
+  phDry.connect(phSum); phWet.connect(phSum);
+  n = phSum;
+
+  n.connect(dDry); n.connect(dNode);
+  dNode.connect(dFilt); dFilt.connect(dFb); dFb.connect(dNode);
+  dFilt.connect(dWet); dWet.connect(dSum); dDry.connect(dSum);
+  n = dSum;
+
+  n.connect(spPan); n = spPan;
+  n.connect(spSplit);
+  spSplit.connect(spMid, 0); spSplit.connect(spMid, 1);
+  spSplit.connect(spSide, 0); spSplit.connect(spSide, 1);
+  spMid.connect(spMerge, 0, 0); spMid.connect(spMerge, 0, 1);
+  spSide.connect(spMerge, 0, 0); spSide.connect(spMerge, 0, 1);
+  n = spMerge;
+
+  n.connect(hSplit);
+  hSplit.connect(hDL, 0); hSplit.connect(hDR, 1);
+  hDL.connect(hMerge, 0, 0); hDR.connect(hMerge, 0, 1);
+  n = hMerge;
+
+  n.connect(splitter);
+  splitter.connect(midG,0);
+  splitter.connect(sideL,0);
+  splitter.connect(sideR,1);
+  midG.connect(merge,0,0); midG.connect(merge,0,1);
+  sideL.connect(merge,0,1);
+  sideR.connect(merge,0,0);
+  merge.connect(dry);
+  merge.connect(conv);
+  conv.connect(wet);
+  const pre = ctx.createGain();
+  dry.connect(pre);
+  wet.connect(pre);
+  pre.connect(lim);
+  lim.connect(comp);
+  comp.connect(compMake);
+
+  // ─── NEW: Brightness offline wiring ───────────────────────
+  compMake.connect(bCh.dry);
+  compMake.connect(bCh.hpf);
+  bCh.hpf.connect(bCh.sat);
+  bCh.sat.connect(bCh.wet);
+  bCh.dry.connect(bCh.sum);
+  bCh.wet.connect(bCh.sum);
+  bCh.sum.connect(bCh.clarity);
+  bCh.clarity.connect(bCh.presence);
+  bCh.presence.connect(bCh.air);
+  bCh.air.connect(bCh.makeup);
+  bCh.makeup.connect(antiC);
+  // ──────────────────────────────────────────────────────────
+  antiC.connect(antiMk);
+  antiMk.connect(clip);
+
+  let tail = clip;
+  if(useKhang){
+    try {
+      const khangNode = createKhangNode(ctx);
+      clip.connect(khangNode);
+      tail = khangNode;
+    } catch(err){
+      console.warn('[Khang Engine] Không tạo được node, dùng thẳng clip:', err);
+      tail = clip;
+    }
+  }
+  tail.connect(ctx.destination);
+
+  return {
+    src,
+    playbackRate: state.rate * Math.pow(2, state.pitch/12)
+  };
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  ENCODERS
+// ═══════════════════════════════════════════════════════════════════════════
+function encodeMP3(audioBuffer, kbps){
+  kbps = kbps || 320;
+  if(typeof lamejs === 'undefined'){
+    throw new Error('Chưa load lamejs — kiểm tra kết nối mạng');
+  }
+  const numCh = 2;
+  const sr = audioBuffer.sampleRate;
+  const len = audioBuffer.length;
+  const encoder = new lamejs.Mp3Encoder(numCh, sr, kbps);
+  const sampleBlockSize = 1152;
+
+  const leftF = audioBuffer.getChannelData(0);
+  const rightF = audioBuffer.numberOfChannels > 1
+    ? audioBuffer.getChannelData(1)
+    : audioBuffer.getChannelData(0);
+
+  const left = new Int16Array(len);
+  const right = new Int16Array(len);
+  for(let i=0;i<len;i++){
+    let l = leftF[i]; if(l>1)l=1; else if(l<-1)l=-1;
+    let r = rightF[i]; if(r>1)r=1; else if(r<-1)r=-1;
+    left[i]  = l < 0 ? l * 0x8000 : l * 0x7FFF;
+    right[i] = r < 0 ? r * 0x8000 : r * 0x7FFF;
+  }
+
+  const mp3Data = [];
+  for(let i=0;i<len;i+=sampleBlockSize){
+    const l = left.subarray(i, i+sampleBlockSize);
+    const r = right.subarray(i, i+sampleBlockSize);
+    const buf = encoder.encodeBuffer(l, r);
+    if(buf.length > 0) mp3Data.push(new Int8Array(buf));
+  }
+  const end = encoder.flush();
+  if(end.length > 0) mp3Data.push(new Int8Array(end));
+
+  return new Blob(mp3Data, { type: 'audio/mpeg' });
+}
+
+function encodeWAV(audioBuffer, bitDepth){
+  bitDepth = bitDepth || 24;
+  const useCh = 2;
+  const sr = audioBuffer.sampleRate;
+  const len = audioBuffer.length;
+  const bytesPerSample = bitDepth / 8;
+  const blockAlign = useCh * bytesPerSample;
+  const dataSize = len * blockAlign;
+  const buffer = new ArrayBuffer(44 + dataSize);
+  const view = new DataView(buffer);
+
+  function writeStr(off, str){
+    for(let i=0;i<str.length;i++) view.setUint8(off+i, str.charCodeAt(i));
+  }
+
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + dataSize, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, bitDepth === 32 ? 3 : 1, true);
+  view.setUint16(22, useCh, true);
+  view.setUint32(24, sr, true);
+  view.setUint32(28, sr * blockAlign, true);
+  view.setUint16(32, blockAlign, true);
+  view.setUint16(34, bitDepth, true);
+  writeStr(36, 'data');
+  view.setUint32(40, dataSize, true);
+
+  const left = audioBuffer.getChannelData(0);
+  const right = audioBuffer.numberOfChannels > 1
+    ? audioBuffer.getChannelData(1)
+    : audioBuffer.getChannelData(0);
+
+  let off = 44;
+  for(let i=0;i<len;i++){
+    const samples = [left[i], right[i]];
+    for(let ch=0; ch<useCh; ch++){
+      let s = samples[ch];
+      if(s > 1) s = 1; else if(s < -1) s = -1;
+      if(bitDepth === 16){
+        view.setInt16(off, s < 0 ? s*0x8000 : s*0x7FFF, true);
+        off += 2;
+      } else if(bitDepth === 24){
+        const v = s < 0 ? Math.round(s*0x800000) : Math.round(s*0x7FFFFF);
+        view.setUint8(off, v & 0xFF);
+        view.setUint8(off+1, (v >> 8) & 0xFF);
+        view.setUint8(off+2, (v >> 16) & 0xFF);
+        off += 3;
+      } else {
+        view.setFloat32(off, s, true);
+        off += 4;
+      }
+    }
+  }
+
+  return new Blob([buffer], { type: 'audio/wav' });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  RENDER + EXPORT (đã có Brightness + Khang)
+// ═══════════════════════════════════════════════════════════════════════════
+async function renderExport(arrayBuffer){
+  const sr = state.exportSampleRate;
+  const tmpCtx = new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2, 1, sr);
+  const decoded = await tmpCtx.decodeAudioData(arrayBuffer.slice(0));
+
+  const rateFactor = state.rate * Math.pow(2, state.pitch/12);
+  const srcLenInTargetSR = decoded.length * (sr / decoded.sampleRate);
+  const outLen = Math.ceil(srcLenInTargetSR / Math.max(0.1, rateFactor)) + Math.floor(sr*2);
+
+  const offCtx = new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2, outLen, sr);
+
+  let useKhang = false;
+  try {
+    await loadKhangWorklet(offCtx);
+    useKhang = true;
+  } catch(err){
+    console.warn('[Khang Engine] Không nạp được worklet — export sẽ bỏ qua Khang:', err);
+  }
+
+  const { src, playbackRate } = buildOfflineGraph(offCtx, useKhang);
+
+  let srcBuf = decoded;
+  if(decoded.numberOfChannels === 1){
+    const stereo = offCtx.createBuffer(2, decoded.length, sr);
+    const mono = decoded.getChannelData(0);
+    stereo.copyToChannel(mono, 0);
+    stereo.copyToChannel(mono, 1);
+    srcBuf = stereo;
+  }
+
+  src.buffer = srcBuf;
+  src.playbackRate.value = playbackRate;
+  src.start(0);
+
+  const rendered = await offCtx.startRendering();
+
+  if(state.exportFormat === 'mp3'){
+    const blob = encodeMP3(rendered, state.exportBitrate);
+    return { blob, ext: 'mp3', desc: 'MP3 '+state.exportBitrate+'kbps' };
+  } else {
+    let bitDepth = 16;
+    if(state.exportFormat === 'wav24') bitDepth = 24;
+    else if(state.exportFormat === 'wav32') bitDepth = 32;
+    const blob = encodeWAV(rendered, bitDepth);
+    return { blob, ext: 'wav', desc: 'WAV '+bitDepth+'-bit' };
+  }
+}
+
+async function doExportHi(){
+  if(!audioEl || !audioEl.src){ toastMsg('❌ Chưa chọn file'); return; }
+  if(audioCtx && audioCtx.state==='suspended') audioCtx.resume();
+
+  let arrayBuffer;
+  try {
+    const res = await fetch(audioEl.src);
+    arrayBuffer = await res.arrayBuffer();
+  } catch(e){
+    toastMsg('❌ Không đọc được file gốc!');
+    return;
+  }
+
+  toastMsg('⏳ Đang render chất lượng cao... vui lòng chờ');
+  const btn = $('btnExportHi');
+  const oldTxt = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '⏳ Đang render...';
+
+  try {
+    const result = await renderExport(arrayBuffer);
+
+    const baseName = (currentFileName || 'audio').replace(/\.[^.]+$/, '');
+    const url = URL.createObjectURL(result.blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'boostedHQ_' + baseName + '.' + result.ext;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{ a.remove(); URL.revokeObjectURL(url); }, 500);
+
+    toastMsg('✅ Xuất '+result.desc+' · '+state.exportSampleRate/1000+'kHz · '+
+      (result.blob.size/1048576).toFixed(2)+' MB');
+  } catch(err){
+    console.error(err);
+    toastMsg('❌ Lỗi: ' + (err.message||err));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = oldTxt;
+  }
+}
+
+$('btnExportAudio').addEventListener('click', async ()=>{
+  if(!audioEl || !audioEl.src){ toastMsg('❌ Chưa chọn file'); return; }
+  const saved = { fmt: state.exportFormat, br: state.exportBitrate, sr: state.exportSampleRate };
+  state.exportFormat = 'mp3';
+  state.exportBitrate = 320;
+  state.exportSampleRate = 48000;
+  try { await doExportHi(); }
+  finally {
+    state.exportFormat = saved.fmt;
+    state.exportBitrate = saved.br;
+    state.exportSampleRate = saved.sr;
+  }
+});
+
+$('btnExportHi').addEventListener('click', doExportHi);
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════════════════════
+applyState();
+renderMeter();
+
+})();
+</script>
+</body>
+</html>
